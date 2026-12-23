@@ -654,25 +654,241 @@
     .mode-btn .msub{font-size:10.5px;white-space:nowrap}
     .lane-btn .lname{white-space:nowrap}
   }
+
+  /* ===== 全螢幕一視窗 UI：戰場填滿畫面，UI 全部內嵌疊加，零捲軸 ===== */
+  :root{ --dock-h:clamp(140px,22dvh,180px); --top-h:68px;
+         --joy:clamp(78px,17dvh,112px); --skillbtn:clamp(60px,13.5dvh,84px); }
+  @media (max-height:520px){ :root{ --dock-h:114px; --top-h:54px; } }
+  @media (max-height:400px){ :root{ --dock-h:106px; } }
+  html,body{height:100dvh; overflow:hidden; overscroll-behavior:none}
+  body{position:fixed; inset:0; padding:0; touch-action:none; -webkit-user-select:none; user-select:none}
+  .wrap{position:fixed; inset:0; max-width:none; margin:0; overflow:hidden}
+  .arena-box{position:absolute; inset:0; border:0; border-radius:0; box-shadow:none; background:#141a12}
+  .arena-scroll{position:absolute; inset:0; overflow:hidden!important}
+  canvas#arena{position:absolute; inset:0; width:100%; height:100%; min-width:0!important;
+    aspect-ratio:auto; touch-action:none!important}
+  .hint{display:none}
+
+  /* 頂部 HUD：基地血條＋計時＋優勢條（左）與小按鈕列（右） */
+  .score{position:absolute; top:6px; left:8px; z-index:30; margin:0;
+    width:min(780px,calc(100vw - 492px)); min-width:340px;
+    padding:6px 12px 7px; gap:3px 10px; border-radius:14px;
+    background:linear-gradient(160deg,rgba(58,43,26,.88),rgba(34,25,16,.9));
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+  .objective,.side-sub,.adv-text,.field-ref{display:none}
+  .side-head{font-size:13.5px; gap:6px; flex-wrap:nowrap; white-space:nowrap}
+  .side-head .hp-num{font-size:13px}
+  .tag{font-size:10.5px; padding:1px 7px}
+  .hp-track{height:13px; margin-top:3px}
+  .clock{min-width:88px} .clock .time{font-size:21px} .clock .phase{font-size:10.5px; margin-top:2px}
+  .advantage{gap:7px} .adv-label{font-size:10.5px} .adv-track{height:10px}
+  .verdict{display:none}
+  .verdict.warn,.verdict.danger{display:block; position:absolute; top:calc(100% + 6px); left:50%;
+    transform:translateX(-50%); width:max-content; max-width:min(92vw,760px); z-index:31;
+    font-size:12.5px; padding:6px 12px; border-radius:999px;
+    background:rgba(43,30,14,.94)}
+  .toolbar{position:absolute; top:6px; right:8px; z-index:30; margin:0; gap:5px; flex-wrap:nowrap}
+  .icon-btn{min-width:38px; min-height:38px; padding:6px 9px; font-size:12.5px; border-radius:11px;
+    background:linear-gradient(165deg,rgba(93,70,48,.9),rgba(44,32,19,.92))}
+  .icon-btn svg{width:16px; height:16px}
+
+  /* 底部卡牌列（半透明 dock） */
+  .controls{position:absolute; left:0; right:0; bottom:0; z-index:20; height:var(--dock-h);
+    display:flex; gap:8px; margin:0; overflow:visible;
+    padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .panel{position:relative; flex:1 1 0; min-width:0; height:100%; padding:7px 9px;
+    display:grid; grid-template-columns:3fr 4fr; grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:"head head" "hero hero" "lanes modes" "units units"; gap:5px 7px;
+    background:linear-gradient(160deg,rgba(66,49,29,.9),rgba(36,27,17,.92));
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-radius:15px}
+  .panel-head{grid-area:head; margin:0; gap:8px}
+  .panel-head .who{font-size:13.5px}
+  .energy{height:13px} .energy-num{font-size:14px; min-width:56px}
+  .hero-row{grid-area:hero; margin:0; gap:7px; flex-wrap:nowrap}
+  .hero-row .hname{font-size:12.5px} .hero-hp{height:11px} .hero-num{font-size:12px; white-space:nowrap}
+  .skill-btn{min-height:28px; padding:4px 10px; font-size:12.5px; border-radius:9px}
+  .lane-label{display:none}
+  .lane-seg{grid-area:lanes; margin:0; gap:5px}
+  .mode-seg{grid-area:modes; margin:0; gap:5px; grid-template-columns:repeat(4,1fr)}
+  .lane-btn,.mode-btn{min-height:0; height:100%; padding:3px 2px; border-radius:10px}
+  .lane-btn .lname{font-size:13px} .lane-btn .ltower{font-size:9.5px; margin-top:0; white-space:nowrap}
+  .lane-btn[aria-pressed="true"] .lname::after{content:""}
+  .mode-btn .mname{font-size:12.5px; white-space:nowrap} .mode-btn .msub{font-size:9.5px; margin-top:0; white-space:nowrap}
+  .lane-btn .lkey,.mode-btn .mkey,.unit-btn .key{display:none}
+  .units{grid-area:units; grid-template-columns:repeat(5,1fr); gap:6px; min-height:0}
+  .unit-btn{min-height:0; height:100%; flex-direction:row; align-items:center; text-align:left;
+    padding:4px 7px; gap:6px; border-radius:12px}
+  .unit-btn svg{width:36px; height:30px; flex:none}
+  .unit-btn .utext{flex:1; min-width:0; line-height:1.25}
+  .unit-btn .uname{font-size:13.5px; white-space:nowrap}
+  .unit-btn .udesc{font-size:10px; white-space:nowrap}
+  .unit-btn .ucounter{display:block; font-size:10px; font-weight:900; color:#7a4a00;
+    line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .unit-btn .ucost{margin:0; font-size:13px; white-space:nowrap}
+  .confirm-row{position:absolute; left:6px; right:6px; bottom:calc(100% + 8px); z-index:35; margin:0}
+  .confirm-row.show{display:flex}
+  .confirm-btn{min-height:46px; padding:9px} .cancel-btn{min-height:46px; padding:9px 12px}
+  .queue-row{position:absolute; left:6px; bottom:calc(100% + 62px); z-index:34; margin:0;
+    background:rgba(34,25,16,.9); border-radius:999px; padding:3px 8px}
+  .queue-chip{min-height:32px; padding:4px 10px; font-size:12px}
+  /* 單人：右側電腦面板收成狀態＋小地圖 */
+  body:not(.mode-2p) .panel.p2{flex:0 0 clamp(152px,18vw,212px);
+    grid-template-columns:1fr; grid-template-rows:auto auto 1fr;
+    grid-template-areas:"head" "hero" "minimap"}
+  body:not(.mode-2p) .panel.p2 .lane-seg,body:not(.mode-2p) .panel.p2 .mode-seg,
+  body:not(.mode-2p) .panel.p2 .units{display:none}
+  #minimap{grid-area:minimap; width:100%; height:100%; min-height:0; border-radius:10px;
+    border:1.5px solid rgba(214,178,106,.5); background:rgba(16,20,14,.85)}
+  body.mode-2p #minimap{display:none}
+  body.mode-2p .panel.p2 .skill-btn{display:none}
+
+  /* 英雄搖桿／技能：左右下角疊加在戰場上 */
+  .touch-controls{display:none}
+  @media (pointer:coarse), (max-width:900px){
+    .touch-controls{display:block; position:absolute; inset:0; z-index:25; margin:0; padding:0; pointer-events:none}
+    .touch-controls>*{pointer-events:auto}
+    .touch-side{position:absolute; bottom:calc(var(--dock-h) + 12px)}
+    #touch-0{left:10px}
+    #touch-skill-wrap-0{position:absolute; right:10px; bottom:calc(var(--dock-h) + 12px); margin:0}
+    body.mode-2p #touch-skill-wrap-0{left:calc(22px + var(--joy)); right:auto}
+    #touch-1{right:10px; margin:0}
+    .joystick{width:var(--joy); height:var(--joy); background:radial-gradient(circle,rgba(90,68,38,.42),rgba(28,20,12,.62))}
+    .joystick .knob{width:44%; height:44%}
+    .touch-skill{width:var(--skillbtn); height:var(--skillbtn); font-size:13px;
+      background:radial-gradient(circle at 50% 30%,rgba(255,224,150,.5),rgba(92,64,20,.82))}
+    .touch-label{display:none}
+  }
+
+  .inspect-bar{position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(var(--dock-h) + 10px); z-index:34; margin:0; width:max-content;
+    max-width:min(700px,94vw); padding:8px 12px; border-radius:13px;
+    background:rgba(43,32,20,.94)}
+  .inspect-bar .info{font-size:13px; min-width:0}
+  .inspect-bar button{min-height:40px; padding:7px 13px; font-size:13.5px}
+  .banner{top:calc(var(--top-h) + 8px)}
+  .toast{bottom:calc(var(--dock-h) + 12px)}
+  .countdown-big{top:40%}
+
+  /* 開始／結算覆蓋層 */
+  .overlay{position:fixed; inset:0; z-index:60; padding:10px}
+  .card{width:min(900px,97vw); max-width:900px; max-height:calc(100dvh - 20px);
+    padding:16px 20px; overflow:auto; scrollbar-width:thin}
+  .setup-row{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 10px}
+  .setup-row .seg button{min-height:38px; padding:7px 14px; font-size:14px}
+  .counter-chart{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:0 0 10px}
+  .counter-chart b{flex-basis:100%; color:#ffd97a; font-size:14.5px}
+  .counter-chart span{background:rgba(122,90,28,.4); border:1.5px solid rgba(255,196,77,.55);
+    color:#f7e3b2; border-radius:999px; padding:4px 11px; font-size:12.5px; font-weight:800}
+  .howto{margin:8px 0 12px; gap:7px}
+  .howto div{padding:8px 10px} .howto span{font-size:12px; line-height:1.5}
+
+  /* 直式：旋轉提示覆蓋層 */
+  .rotate-overlay{display:none}
+  @media (orientation:portrait) and (max-width:900px){
+    .rotate-overlay{display:flex; position:fixed; inset:0; z-index:100;
+      align-items:center; justify-content:center; padding:22px;
+      background:radial-gradient(560px 420px at 50% 38%,rgba(120,90,40,.35),rgba(10,12,8,.96) 72%)}
+    .rotate-card{text-align:center; color:#f3e7cf; max-width:340px}
+    .rotate-icon{font-size:64px; animation:rotatePhone 1.8s ease-in-out infinite}
+    @keyframes rotatePhone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+    .rotate-card h2{font-family:"Noto Serif TC",serif; font-size:24px; margin:14px 0 8px; color:#ffe9a8}
+    .rotate-card p{color:#d8c49c; line-height:1.7; margin:0; font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){ .rotate-icon{animation:none} }
+
+  /* 橫式手機／矮視窗：緊湊 HUD 與卡牌 */
+  @media (max-height:520px){
+    .score{width:min(640px,calc(100vw - 408px)); min-width:300px; padding:4px 9px 5px; top:4px; left:5px}
+    .side-head{font-size:11.5px} .side-head .hp-num{font-size:11px} .tag{display:none}
+    .side-head .suffix{display:none}
+    .hp-track{height:10px} .clock{min-width:70px} .clock .time{font-size:17px}
+    .clock .phase{font-size:9.5px} .adv-label{font-size:9.5px} .adv-track{height:8px}
+    .toolbar{top:4px; right:5px; gap:4px}
+    .icon-btn{min-width:34px; min-height:34px; padding:4px 7px; font-size:11.5px}
+    .controls{gap:6px; padding:4px 6px calc(4px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .panel{padding:5px 7px; gap:3px 5px}
+    .panel-head .who{font-size:12px} .energy-num{font-size:12.5px; min-width:48px}
+    .hero-row .hname{font-size:11.5px} .hero-num{font-size:11px}
+    .skill-btn{min-height:24px; font-size:11.5px; padding:3px 8px}
+    .lane-btn .lname{font-size:11.5px} .lane-btn .ltower{font-size:8.5px}
+    .mode-btn .mname{font-size:11px} .mode-btn .msub{font-size:8.5px}
+    .units{gap:4px}
+    .unit-btn{padding:3px 5px; gap:4px} .unit-btn svg{width:27px; height:23px}
+    .unit-btn .uname{font-size:12px} .unit-btn .udesc{display:none}
+    .unit-btn .ucounter{font-size:9px} .unit-btn .ucost{font-size:11.5px}
+    body.mode-2p .unit-btn .ucounter{display:none}
+    body.mode-2p .unit-btn svg{display:none}
+    .card{padding:10px 14px}
+    .card h1,.card h2{font-size:21px; margin-bottom:2px}
+    .faction-sub{margin-bottom:6px!important; font-size:12.5px}
+    .setup-row{margin-bottom:6px} .setup-row .seg button{min-height:32px; padding:5px 10px; font-size:12.5px}
+    .faction-row{margin-bottom:6px; gap:6px}
+    .faction-card{padding:6px 9px} .faction-card b{font-size:13.5px; margin-bottom:2px}
+    .faction-card span{font-size:11px; line-height:1.45}
+    .faction-card span:last-child{display:none}
+    .goal-box{padding:6px 10px; margin-bottom:6px} .goal-box b{font-size:13px; margin:0}
+    .goal-box span{display:none}
+    .card>p:not(.faction-sub){display:none}
+    .counter-chart{margin-bottom:6px; gap:4px}
+    .counter-chart b{font-size:12.5px} .counter-chart span{font-size:11px; padding:3px 8px}
+    .howto{grid-template-columns:repeat(4,1fr); margin:4px 0 8px; gap:5px}
+    .howto .wide{display:none}
+    .howto div{padding:6px 7px} .howto b{font-size:11.5px} .howto span{font-size:10px; line-height:1.4}
+    .big-btn{min-height:44px; padding:10px 28px; font-size:15.5px}
+    .stats{margin:6px 0 8px; gap:14px} .stats b{font-size:16px}
+    .metrics{font-size:11px; margin-bottom:8px} .metrics th,.metrics td{padding:4px 6px}
+    .reason-box{font-size:13px; padding:7px 10px}
+  }
+  @media (max-width:900px) and (orientation:landscape){
+    .score{min-width:0}
+  }
+
+  /* 審核修正：安全區、開始卡一屏、旋轉覆蓋不透明、面板不溢出 */
+  :root{ --safe-b:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)); }
+  html,body{height:calc(100dvh - var(--safe-b))}
+  .wrap{inset:0 0 var(--safe-b) 0}
+  .controls{padding-bottom:6px}
+  .panel{grid-template-columns:minmax(0,3fr) minmax(0,4fr)}
+  .lane-seg,.mode-seg,.units{min-width:0}
+  .lane-btn,.mode-btn,.unit-btn{min-width:0; overflow:hidden}
+  .units{grid-template-columns:repeat(5,minmax(0,1fr))}
+  body:not(.mode-2p) .panel.p2 .skill-btn{display:none}
+  body:not(.mode-2p) .panel.p2 .who{font-size:12.5px; overflow:hidden; text-overflow:ellipsis}
+  body:not(.mode-2p) .panel.p2 .energy{min-width:28px}
+  body:not(.mode-2p) .panel.p2 .energy-num{min-width:44px; font-size:12.5px}
+  body:not(.mode-2p) .panel.p2 .hname{font-size:11.5px}
+  body:not(.mode-2p) .panel.p2 .hero-num{font-size:11px}
+  .card{padding:14px 18px; overflow:hidden}
+  .card>p:not(.faction-sub){display:none}
+  .goal-box{padding:8px 12px; margin-bottom:8px}
+  .goal-box b{font-size:14.5px} .goal-box span{font-size:12px; line-height:1.55}
+  .faction-row{margin-bottom:8px} .faction-card{padding:8px 11px}
+  .howto{grid-template-columns:repeat(3,1fr)}
+  .howto .wide{grid-column:1/-1}
+  .howto b{font-size:12.5px} .howto span{font-size:11px; line-height:1.45}
+  .big-btn{position:sticky; bottom:0}
+  @media (orientation:portrait) and (max-width:900px){
+    .rotate-overlay{background:linear-gradient(180deg,#241a10,#12160f 55%,#1d1626); z-index:200}
+    .score{width:calc(100vw - 16px); min-width:0}
+  }
+  @media (max-height:520px){
+    .howto{grid-template-columns:repeat(3,1fr)}
+    .howto .wide{display:none}
+  }
+
+  .overlay{inset:0 0 var(--safe-b) 0}
+  .card{max-height:calc(100dvh - var(--safe-b) - 20px)}
+  body:not(.mode-2p) .panel.p2 .who{font-size:12px}
+  body:not(.mode-2p) .panel.p2 .energy-num{min-width:40px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="toolbar">
-    <div class="seg" role="group" aria-label="對戰模式">
-      <button id="mode-ai" aria-pressed="true">單人戰亡靈</button>
-      <button id="mode-2p" aria-pressed="false">同裝置雙人</button>
-    </div>
-    <div class="seg small" id="difficulty" role="group" aria-label="電腦難度">
-      <button data-diff="easy" aria-pressed="false">簡單</button>
-      <button data-diff="normal" aria-pressed="true">普通</button>
-      <button data-diff="hard" aria-pressed="false">困難</button>
-    </div>
-    <div class="spacer"></div>
+  <div class="toolbar" aria-label="遊戲設定">
     <button class="icon-btn" id="btn-speed" aria-label="切換遊戲速度">1×</button>
-    <button class="icon-btn" id="btn-fx" aria-label="切換特效高、低、關" aria-pressed="true" title="特效高／低／關（關：停粒子、殘影、光柱，保留血條與預警）">特效高</button>
-    <button class="icon-btn" id="btn-shake" aria-label="切換震屏" aria-pressed="true">震屏開</button>
+    <button class="icon-btn" id="btn-fx" aria-label="切換特效高、低、關" aria-pressed="true" title="特效高／低／關（關：停粒子、殘影、光柱，保留血條與預警）"><span class="btn-label">特效高</span></button>
+    <button class="icon-btn" id="btn-shake" aria-label="切換震屏" aria-pressed="true"><span class="btn-label">震屏開</span></button>
     <button class="icon-btn" id="btn-sound" aria-label="切換音效" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
       音效
@@ -681,13 +897,13 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
       暫停
     </button>
+    <button class="icon-btn" id="btn-menu" aria-label="回到主選單">☰<span class="btn-label">選單</span></button>
     <button class="icon-btn" id="btn-restart" aria-label="重新開始">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg>
       重開
     </button>
   </div>
 
-  <div class="rotate-hint">📱 手機直式可直接操作（雙人搖桿已縮小），但格子較小，建議橫式遊玩；戰場可左右滑動查看，確認鈕固定在下方。</div>
   <div class="score" aria-label="勝利目標與雙方基地狀態：左人類王國城堡水晶，右亡靈軍團亡靈祭壇">
     <div class="objective">🎯 目標：摧毀對方基地（左：城堡水晶／右：亡靈祭壇，800 血）先攻破者勝
       <span class="obj-sub">2:30／3:15／3:45 決戰號角階梯加速攻防 → 4:00 未摧毀則基地血量高者勝；差距 ≤40 進 15 秒突然死亡，先造成基地傷害者勝</span>
@@ -723,7 +939,7 @@
 
   <div class="arena-box">
     <div class="arena-scroll">
-    <canvas id="arena" width="1000" height="470" aria-label="雙旗迷城迷宮戰場：16 乘 6 格，左人類王國草地石板與城堡水晶，右亡靈軍團枯萎地與亡靈祭壇，左右各有上中下三個城門，可在自己半場建造牆與塔改變敵兵路徑。"></canvas>
+    <canvas id="arena" width="1000" height="470" aria-label="雙旗迷城迷宮戰場：20 乘 8 格，隨機對稱地形與戰場迷霧，左人類王國草地石板與城堡水晶，右亡靈軍團枯萎地與亡靈祭壇，左右各有上中下三個城門，可在自己半場建造牆與塔改變敵兵路徑。"></canvas>
     </div>
     <div class="banner" id="banner">⚠ 決戰號角響起！魔力回復與攻擊上升</div>
     <div class="core-alert left" id="core-alert-0">城堡水晶受擊</div>
@@ -734,7 +950,22 @@
     <div class="overlay" id="overlay-start">
       <div class="card">
         <h1>雙旗迷城</h1>
-        <p class="faction-sub">人類王國 vs 亡靈軍團 · 雙勢力迷宮塔防（示範版固定左右，同數值、不同外觀與特效）</p>
+        <p class="faction-sub">人類王國 vs 亡靈軍團 · 雙勢力迷宮塔防（橫式全螢幕一視窗）</p>
+        <div class="setup-row">
+          <div class="seg" role="group" aria-label="對戰模式">
+            <button id="mode-ai" aria-pressed="true">單人戰亡靈</button>
+            <button id="mode-2p" aria-pressed="false">同裝置雙人</button>
+          </div>
+          <div class="seg small" id="difficulty" role="group" aria-label="電腦難度">
+            <button data-diff="easy" aria-pressed="false">簡單</button>
+            <button data-diff="normal" aria-pressed="true">普通</button>
+            <button data-diff="hard" aria-pressed="false">困難</button>
+          </div>
+          <div class="seg small" id="fog-seg" role="group" aria-label="戰場迷霧">
+            <button id="fog-on" aria-pressed="true">迷霧開</button>
+            <button id="fog-off" aria-pressed="false">迷霧關</button>
+          </div>
+        </div>
         <div class="faction-row" aria-label="雙方勢力對照">
           <div class="faction-card human"><b>⚜ 人類王國（左 · 藍金）</b><span>盜賊 · 騎士 · 精靈弓箭手 · 冰霜法師 · 哥布林爆破</span><span>英雄：聖騎士「聖光震盪」｜石牆 · 箭塔 · 城堡水晶</span></div>
           <div class="faction-vs">VS</div>
@@ -742,15 +973,21 @@
         </div>
         <div class="goal-box">
           <b>🎯 勝利目標：摧毀對方基地（左：城堡水晶／右：亡靈祭壇，800 血），先攻破者勝</b>
-          <span>頂部隨時顯示雙方基地血量／百分比、優勢條與「還差多少傷害摧毀／追平」。若 4:00 前沒攻破，基地血量高者勝；差距 ≤40 進 15 秒突然死亡，先造成基地傷害者勝，15 秒內無人造成基地傷害判和。決戰號角階梯與判定都有 30 秒／10 秒預警，不會突然結束。</span>
+          <span>4:00 前沒攻破比基地血量；差距 ≤40 進 15 秒突然死亡，先傷基地者勝。號角階梯 2:30／3:15／3:45 加速攻防，都有預警。</span>
         </div>
-        <p>16×6 格戰場，雙方各有上／中／下三個城門。選城門派兵，士兵會尋路穿過對方半場的迷宮攻打基地；在自己半場建造牆與塔，逼敵兵繞遠路、走進火力網。不能把路完全堵死，繞路也不能超過原路徑的 1.8 倍。起始魔力 60。僵局保險採決戰號角階梯：2:30 一階魔力回復與士兵攻擊上升、對建築 +25%（塔不放大）；3:15 二階士兵拆建築再強化、塔攻擊略降；3:45 三階建築持續受損、新建冷卻加倍；4:00 依基地血量判定。</p>
+        <p>20×8 格戰場，開局隨機生成左右對稱的岩石／森林地形，形成 2–3 條路線與瓶頸（三門保證有路、雙方公平）。雙方各有上／中／下三個城門。敵方半場有戰場迷霧：己方士兵／英雄／塔的視野可驅散，盜賊視野最大適合偵查；敵軍攻擊或接近核心時短暫顯形，AI 同樣受迷霧限制。選城門派兵，士兵會尋路穿過對方半場的迷宮攻打基地；在自己半場建造牆與塔，逼敵兵繞遠路、走進火力網。不能把路完全堵死，繞路也不能超過原路徑的 1.8 倍。起始魔力 60。僵局保險採決戰號角階梯：2:30 一階魔力回復與士兵攻擊上升、對建築 +25%（塔不放大）；3:15 二階士兵拆建築再強化、塔攻擊略降；3:45 三階建築持續受損、新建冷卻加倍；4:00 依基地血量判定。</p>
+        <div class="counter-chart" aria-label="兵種相剋圖">
+          <b>⚔ 兵種相剋（剋制 1.6× · 被剋 0.6×）</b>
+          <span>騎士 ➜ 剋 盜賊</span><span>盜賊 ➜ 剋 弓箭手・法師</span><span>弓箭手 ➜ 剋 法師・自爆</span>
+          <span>法師 ➜ 剋 騎士・群聚（範圍減速）</span><span>自爆 ➜ 剋 建築・群聚（怕弓箭手集火）</span>
+        </div>
         <div class="howto">
-          <div><b>選城門派兵（5 種，雙勢力同數值）</b><span>快速兵 20 匕首搶路、重裝兵 45 大盾血厚擋線、弓箭手 35 長弓遠程拆牆拆塔、法師 40 範圍減速 25%（1.2 秒不疊加、上限 2 名、對英雄減半、建築不減速）、爆破兵 30 抱火藥桶／火焰快速貼身、0.6 秒引信閃爍預警後半徑 1.2 格爆炸（對建築 35% 可吃號角、基地 25% 不吃號角封頂 35%，引爆前被打死不爆）。派兵與建造共用魔力，互相克制、沒有單一必勝兵種。</span></div>
-          <div><b>建造迷宮</b><span>牆 15（左石牆／右骨牆，最多 10 座）改變路徑；塔 60（左箭塔／右詛咒塔，最多 4 座）自動攻擊。門與基地前一欄禁建。建牆可拖曳連續選多面，顯示總費用與面數，逐面扣費（冷卻／魔力不足排隊）；手機放開後確認。點已建建築看血量、射程與拆除退款（5 秒內退 70%，之後 40%）。</span></div>
-          <div><b>拖拉操控（主要）</b><span>按住兵種卡拖到上／中／下城門（或自己半場，自動吸附最近門）放開派兵；按住建牆／建塔卡拖到格子，預覽影、射程、路徑即時顯示，綠色合法、紅色非法並寫原因。放開才扣費，拖回操作區取消不扣費；建牆在非法格放開會整批取消已選牆面、不扣費（拖回合法格可繼續選），快速拖牆沿路補格不跳格。點按快速派兵／建造與鍵盤保留備用。冷卻或魔力不足時點兵種可預派排隊（最多 2，出兵才扣費，✕可取消），佇列已滿時拖起預覽卡即顯示已滿。搖桿按住時同側第二指碰卡不會拖卡或誤觸派兵，先放開搖桿再拖。</span></div>
-          <div><b>★ 英雄主角</b><span>左聖騎士、右死亡騎士領主各一名英雄（420 血）親自控制，速度介於重裝兵與快速兵之間、短射程須貼近輸出（打建築時會在塔射程內）：自動瞄準最近敵人，範圍震盪多層光環＋地面裂紋，範圍傷害＋擊退暈眩（冷卻 14 秒）；普攻劍刃弧光、移動殘影、復活光柱。不能穿牆、對建築與基地傷害只有 35%，單人拆不了基地；陣亡 8 秒後在基地旁召喚法陣復活，擊殺英雄得 +20 魔力。</span></div>
-          <div class="wide"><b>看懂誰佔優勢</b><span>優勢條只看基地血量百分比（黃色刻度＝差距 40 的突然死亡門檻）；兵力、建築、英雄狀態只列小字參考，不影響判定。基地降至 75%／50%／25% 會提示，受擊時該側邊緣亮紅警示。落後方要追平需造成多少基地傷害，頂部隨時算給你看。</span></div>
+          <div><b>選城門派兵（5 種，雙勢力同數值）</b><span>盜賊 20 搶路、騎士 45 擋線拆牆、弓箭手 35 遠程拆塔、法師 40 範圍減速 25%（上限 2 名）、自爆 30 貼身 0.6 秒引信爆炸（對建築 55%、基地 25%）。剋制 1.6 倍、被剋 0.6 倍，單刷一種會被反制，必須混編。</span></div>
+          <div><b>建造迷宮</b><span>牆 15（最多 10，沿地形瓶頸封路最好）改路徑；塔 60（最多 4）自動攻擊。門／基地前與地形格禁建。拖曳連續建牆顯示總費用逐面扣費；點建築看血量射程與拆除退款（5 秒內 70%，之後 40%）。</span></div>
+          <div><b>拖拉操控（主要）</b><span>拖兵種卡到城門放開派兵；拖建牆／建塔卡到格子，預覽路徑／射程即時顯示，綠合法紅非法並寫原因。放開才扣費，拖回取消。點按與鍵盤備用；冷卻／魔力不足點兵種可預派排隊（最多 2）。</span></div>
+          <div><b>★ 英雄主角</b><span>聖騎士／死亡騎士領主（420 血）親自控制：WASD 或搖桿移動，技能範圍傷害＋擊退暈眩（冷卻 14 秒）。不能穿牆、對建築傷害 35%；陣亡 8 秒復活，擊殺英雄 +20 魔力。</span></div>
+          <div><b>行進習慣（路徑預覽依兵種變色）</b><span>騎士主路拆牆；盜賊側翼森林繞後切弓法、避塔；弓箭手後排停射被貼身後撤；法師跟騎士後方緩速；自爆最短路直衝建築、避弓箭手。森林遠程傷害 -25%。</span></div>
+          <div class="wide"><b>看懂誰佔優勢</b><span>頂部優勢條只看基地血量（黃刻度＝差距 40 突然死亡門檻）；基地降至 75%／50%／25% 會提示，受擊側邊緣亮紅。</span></div>
         </div>
         <button class="big-btn" id="btn-start">⚔ 開始戰鬥</button>
       </div>
@@ -831,11 +1068,19 @@
       <div class="confirm-row" id="confirm-row-1"><button class="confirm-btn" id="confirm-1"></button><button class="cancel-btn" id="cancel-1" aria-label="取消選格">✕ 取消</button></div>
       <div class="units" id="units-1"></div>
       <div class="queue-row" id="queue-1" aria-label="排隊預派與建牆排隊，可點取消"></div>
+      <canvas id="minimap" width="180" height="84" aria-label="小地圖：地形、己方單位與已偵查到的敵軍"></canvas>
     </section>
   </div>
 
   <p class="hint" id="hint"><b>英雄：</b>人類王國（玩家 1）用 <b>W A S D</b> 移動、<b>空白鍵／F</b> 聖光震盪；亡靈軍團（玩家 2）用 <b>方向鍵</b> 移動、<b>Enter</b> 死亡波紋。手機用左下搖桿＋右下技能鈕（雙人左右各一組）。<br>
   <b>派兵／建造：</b>人類王國 <b>Z / X / C</b> 選門、<b>1–5</b> 派五種兵、<b>Q / E / R / T</b> 切派兵／建牆／建塔／拆除；亡靈軍團 <b>I / O / P</b> 選門、<b>7 8 9 0 -</b> 派兵、<b>J / K / L / ;</b> 切模式。法師減速群敵（上限 2 名）、爆破兵貼身後 0.6 秒引信閃爍預警（集火打死可阻止引爆）。滑鼠點格直接建造；觸控點格預覽後再點同一格或按確認鈕（防誤觸）；鍵盤游標：<b>Shift＋移動鍵</b> 移格、玩家 1 按 <b>G</b>、玩家 2 按 <b>/</b> 確認。<b>拖拉：</b>拖兵種卡到城門放開派兵、拖建牆／塔卡到格子放開建造，放開才扣費，拖回取消；建牆非法格放開整批取消不扣費，快速拖牆不跳格；短按是點按快速操作。冷卻／魔力不足點兵種預派排隊（最多 2，✕取消），佇列滿時預覽卡即時顯示已滿。搖桿按住時同側第二指不拖卡。點建築看血量射程與拆除退款。<b>Esc</b> 先取消選取、再按暫停；右鍵取消選取。近戰兵攻擊塔、繞開牆；弓箭手可遠程拆牆拆塔。</p>
+</div>
+<div class="rotate-overlay" id="rotate-overlay" role="alert">
+  <div class="rotate-card">
+    <div class="rotate-icon" aria-hidden="true">📱</div>
+    <h2>請旋轉裝置橫式遊玩</h2>
+    <p>《雙旗迷城》是橫式全螢幕戰場，轉成橫式即可一視窗完整遊玩，不需捲動。</p>
+  </div>
 </div>
 <div class="drag-ghost" id="drag-ghost" aria-hidden="true"></div>
 
@@ -845,18 +1090,18 @@
 
 /* ================= 設定 ================= */
 var W = 1000, H = 470;
-var COLS = 16, ROWS = 6;                            // 每邊 8x6，總 16x6
-var CELL = 53, GX = 76, GY = 78;                    // 格子大小與棋盤左上角
-var CORE_X = [38, W - 38], CORE_Y = GY + 3*CELL;    // 基地中心
+var COLS = 20, ROWS = 8;                            // 每邊 10x8，總 20x8（加大地圖）
+var CELL = 42, GX = 80, GY = 64;                    // 格子大小與棋盤左上角
+var CORE_X = [40, W - 40], CORE_Y = GY + 4*CELL;    // 基地中心
 var BASE_HP = 800;
-var GATES = [                                       // 上/中/下城門（各涵蓋兩列）
+var GATES = [                                       // 上/中/下城門（各涵蓋兩列，列 2/5 為地形走廊）
   { name:"上門", rows:[0,1] },
-  { name:"中門", rows:[2,3] },
-  { name:"下門", rows:[4,5] }
+  { name:"中門", rows:[3,4] },
+  { name:"下門", rows:[6,7] }
 ];
 var BUILDINGS = {
   wall:  { name:"牆",   cost:15, hp:250, cd:0.8, max:10 },
-  tower: { name:"塔", cost:60, hp:180, cd:3.0, max:4, dmg:12, atk:0.8, range:2.5*CELL }
+  tower: { name:"塔", cost:60, hp:180, cd:3.0, max:4, dmg:12, atk:0.8, range:2.8*CELL }
 };
 var SOLDIER_VS_BUILDING = 0.6;                      // 士兵對建築傷害 6 折
 var MAX_PATH_RATIO = 1.8;                           // 最短路不得超過原始 1.8 倍
@@ -879,9 +1124,31 @@ var UNITS = {
   pulse:  { name:"法師", short:"法師", desc:"減速25%", cost:40, cd:3.5, hp:90,  dmg:5,  range:82,  speed:62, atk:1.0,  radius:16,
             slowRadius:72, slowMul:0.75, slowDur:1.2, maxAlive:2 },
   bomber: { name:"爆破兵", short:"爆破", desc:"0.6秒引信", cost:30, cd:4.0, hp:55,  dmg:55, range:40,  speed:106, atk:BOMBER_FUSE, fuse:BOMBER_FUSE, radius:15,
-            blastRadius:1.2*CELL, vsBuildingMul:0.35, vsCoreMul:0.25 }
+            blastRadius:1.25*CELL, vsBuildingMul:0.55, vsCoreMul:0.25 }  // 自爆剋建築：對牆/塔 55%（基地仍 25% 封頂 35%）
 };
 var UNIT_KEYS = ["scout","armor","sniper","pulse","bomber"];
+/* 嚴重相剋：剋制 1.6 倍、被剋 0.6 倍（英雄/塔/建築不吃相剋，維持既有限制）
+   騎士(armor)剋盜賊(scout)；盜賊剋弓箭手/法師；弓箭手剋法師/自爆；法師剋騎士+群聚；自爆剋建築+群聚、怕弓箭手 */
+var COUNTERS = { scout:["sniper","pulse"], armor:["scout"], sniper:["pulse","bomber"],
+                 pulse:["armor"], bomber:[] };
+var COUNTER_UP = 1.6, COUNTER_DOWN = 0.6;
+function counterMul(atkType, defType){
+  if (!COUNTERS[atkType] || !COUNTERS[defType]) return 1;
+  if (COUNTERS[atkType].indexOf(defType) >= 0) return COUNTER_UP;
+  if (COUNTERS[defType].indexOf(atkType) >= 0) return COUNTER_DOWN;
+  return 1;
+}
+var ROLE_NAME = { scout:"盜賊", armor:"騎士", sniper:"弓箭手", pulse:"法師", bomber:"自爆" };
+var HABIT_TEXT = { scout:"側翼繞後", armor:"主路拆牆", sniper:"後排停射", pulse:"跟騎緩速", bomber:"直衝建築" };
+var ROUTE_COLOR = { scout:"#57e389", armor:"#ffc44d", sniper:"#54e6ff", pulse:"#c39aff", bomber:"#ff8a3d" };
+var COUNTER_TEXT = {
+  scout:"剋弓箭手·法師／怕騎士", armor:"剋盜賊／怕法師", sniper:"剋法師·自爆／怕盜賊",
+  pulse:"剋騎士·群聚／怕盜·弓", bomber:"剋建築·群聚／怕弓箭手"
+};
+/* 戰場迷霧（單人為主；同裝置雙人自動關閉）：視野半徑，盜賊最大適合偵查 */
+var fogOn = true;
+var VISION = { scout:200, armor:125, sniper:155, pulse:145, bomber:115, hero:175, tower:160 };
+function fogActive(){ return fogOn && mode === "ai"; }
 var IS_MOBILE_FX = !!(window.matchMedia && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760));
 var fxLevel = "high", shakeOn = true;               // 特效三段：high / low / off
 var autoFxReduced = false;                          // 手機持續低幀時自動降粒子與殘影（不影響操作與模擬步進）
@@ -941,10 +1208,10 @@ function heroName(side){ return FACTIONS[side].hero; }
 function skillName(side){ return FACTIONS[side].skill; }
 function baseName(side){ return FACTIONS[side].base; }
 var DIFF = {
-  // 三種難度資源與冷卻皆與玩家相同；只差決策間隔、失誤率、留資源傾向與建塔選位精準度。
-  easy:   { think:0.85, mistake:0.35, reserve:1.25, buildNoise:30, buildInterval:6, buildReserve:34 },
-  normal: { think:0.55, mistake:0.15, reserve:1.0,  buildNoise:16, buildInterval:4, buildReserve:25 },
-  hard:   { think:0.38, mistake:0.04, reserve:0.85, buildNoise:7,  buildInterval:3, buildReserve:25 }
+  // 三種難度資源與冷卻皆與玩家相同（公平不作弊）；只差反應、失誤率、相剋權重、英雄走位與建塔精準度。
+  easy:   { think:0.95, mistake:0.45, reserve:1.3,  buildNoise:34, buildInterval:7,   buildReserve:36, counterW:0.35, heroRetreat:0.5,  heroSkillNear:3 },
+  normal: { think:0.5,  mistake:0.12, reserve:1.0,  buildNoise:14, buildInterval:4,   buildReserve:25, counterW:1.0,  heroRetreat:0.42, heroSkillNear:3 },
+  hard:   { think:0.32, mistake:0.03, reserve:0.85, buildNoise:5,  buildInterval:2.6, buildReserve:22, counterW:1.45, heroRetreat:0.35, heroSkillNear:2 }
 };
 var HERO = { hp:420, dmg:18, atk:0.8, range:56, speed:75, radius:20, // 速度介於重裝兵(48)與快速兵(92)之間；短射程避免風箏近戰兵與無傷磨塔
              vsBuilding:0.35, skillDmg:45, skillRadius:1.8*CELL, skillCd:14,
@@ -966,14 +1233,52 @@ function gateCells(side, gate){
 }
 function coreCells(attackerSide){
   var col = attackerSide===0 ? COLS-1 : 0;
-  return [{col:col,row:2},{col:col,row:3}];
+  return [{col:col,row:3},{col:col,row:4}];
 }
-function buildCols(side){ return side===0 ? [1,7] : [8,14]; }  // 含頭尾；門與基地前一欄禁建
+function buildCols(side){ return side===0 ? [1,9] : [10,18]; }  // 含頭尾；門與基地前一欄禁建
 
-function blockedSet(extraBlock, removedCell){
+/* 迷霧視野：己方半場全亮；敵方半場靠單位/英雄/塔視野驅散（盜賊最大） */
+function visibleTo(side, x, y){
+  if (!fogActive() || !state) return true;
+  if (side===0 && x <= W/2 + 6) return true;
+  if (side===1 && x >= W/2 - 6) return true;
+  for (var i=0;i<state.units.length;i++){
+    var u = state.units[i];
+    if (u.dead || u.side!==side) continue;
+    var r = VISION[u.type] || 120;
+    if (Math.hypot(u.x-x, u.y-y) <= r) return true;
+  }
+  var h = state.heroes[side];
+  if (h && !h.dead && Math.hypot(h.x-x, h.y-y) <= VISION.hero) return true;
+  for (var j=0;j<state.buildings.length;j++){
+    var b = state.buildings[j];
+    if (b.side!==side || b.type!=="tower" || b.dead) continue;
+    if (Math.hypot(b.x-x, b.y-y) <= VISION.tower) return true;
+  }
+  return false;
+}
+function entityVisibleTo(side, ent){
+  if (!fogActive()) return true;
+  if (ent.revealT > 0) return true;                       // 攻擊/引信後短暫顯形
+  if (Math.hypot(ent.x-CORE_X[side], ent.y-CORE_Y) < 175) return true;  // 接近核心顯形
+  return visibleTo(side, ent.x, ent.y);
+}
+function terrainAt(col, row){
+  if (!state || !state.terrain) return null;
+  for (var i=0;i<state.terrain.length;i++)
+    if (state.terrain[i].col===col && state.terrain[i].row===row) return state.terrain[i];
+  return null;
+}
+function blockedSet(extraBlock, removedCell, viewerSide){
   var set = {};
+  if (state && state.terrain) state.terrain.forEach(function(t){ set[t.col + "," + t.row] = true; });
   state.buildings.forEach(function(b){
     if (removedCell && b.col===removedCell.col && b.row===removedCell.row) return;
+    // 迷霧下依「已知建築」算路徑預覽/AI 決策，不全知（規則驗證不帶 viewerSide，用真實盤面）
+    if (viewerSide===0 || viewerSide===1){
+      if (fogActive() && b.side !== viewerSide &&
+          !(viewerSide===0 ? b.seenByPlayer : b.seenByAI)) return;
+    }
     set[b.col + "," + b.row] = true;
   });
   if (Array.isArray(extraBlock)) extraBlock.forEach(function(c){ set[c.col + "," + c.row] = true; });
@@ -1008,13 +1313,60 @@ function bfsPath(startCells, targetCells, blocked){
   while (node){ path.unshift(node); node = prev[node.col + "," + node.row]; }
   return path;
 }
-function gatePath(attackerSide, gate, extraBlock, removedCell){
+function gatePath(attackerSide, gate, extraBlock, removedCell, viewerSide){
   return bfsPath(gateCells(attackerSide, gate), coreCells(attackerSide),
-                 blockedSet(extraBlock, removedCell));
+                 blockedSet(extraBlock, removedCell, viewerSide));
 }
-var ORIG_PATH_LEN = [0,1,2].map(function(g){
-  return bfsPath(gateCells(0,g), coreCells(0), {}).length - 1;
-});
+var ORIG_PATH_LEN = [22,20,22];
+function recomputeOrigPathLen(){
+  ORIG_PATH_LEN = [0,1,2].map(function(g){
+    var p = gatePath(0, g, null, null);
+    return p ? p.length - 1 : 22;
+  });
+}
+/* 隨機對稱地形：左右鏡像保證公平；山脊+缺口形成 2-3 條路線與瓶頸，驗證三門皆有路 */
+function genTerrain(){
+  function tryGen(){
+    var cells = [], seen = {};
+    function addPair(col, row){
+      [[col,row],[COLS-1-col,row]].forEach(function(c){
+        var k = c[0]+","+c[1];
+        if (seen[k]) return; seen[k] = true;
+        cells.push({col:c[0], row:c[1], kind:Math.random()<0.5 ? "rock" : "forest"});
+      });
+    }
+    var ridgeCol = 5 + Math.floor(Math.random()*3);            // 5..7（鏡像 12..14）
+    var gapTop = Math.random()<0.5 ? 1 : 2, gapBot = Math.random()<0.5 ? 5 : 6;
+    for (var row=0; row<ROWS; row++){
+      if (row===gapTop || row===gapBot) continue;
+      if (Math.random() < 0.88) addPair(ridgeCol, row);
+    }
+    // 中央瓶頸簇（col 9 鏡像 10）
+    [0,2,5,7].forEach(function(r){ if (Math.random()<0.62) addPair(9, r); });
+    if (Math.random()<0.5) addPair(9, Math.random()<0.5 ? 3 : 4);
+    // 散佈小簇
+    for (var i=0;i<3;i++)
+      addPair(3+Math.floor(Math.random()*6), Math.floor(Math.random()*ROWS));
+    return cells;
+  }
+  for (var attempt=0; attempt<240; attempt++){
+    var cells = tryGen();
+    if (cells.length < 12 || cells.length > 24) continue;
+    state.terrain = cells;
+    var ok = true;
+    for (var side=0; side<2 && ok; side++) for (var g=0; g<3; g++){
+      var p = gatePath(side, g, null, null);
+      if (!p || p.length-1 > 34) { ok = false; break; }   // 有路且不過長
+    }
+    if (ok) return cells;
+  }
+  // 保底固定地形（山脊 col6 缺口列2/5 + 中央列2/5）
+  var fb = [];
+  [0,1,3,4,6,7].forEach(function(r){ fb.push({col:6,row:r,kind:"rock"},{col:13,row:r,kind:"rock"}); });
+  [2,5].forEach(function(r){ fb.push({col:9,row:r,kind:"forest"},{col:10,row:r,kind:"forest"}); });
+  state.terrain = fb;
+  return fb;
+}
 
 /* ================= 狀態 ================= */
 var state, mode = "ai", difficulty = "normal", speedMul = 1, soundOn = true;
@@ -1030,7 +1382,7 @@ var inspect = null;                // {col,row,viewer} 點建築檢視
 var dragState = null;              // 卡片拖放中狀態
 var suppressClick = {};            // 拖放後抑制 click，避免重複派兵／建造
 var queueSig = ["", ""];
-var buildCursor = [{col:4,row:2},{col:11,row:2}];
+var buildCursor = [{col:5,row:3},{col:14,row:3}];
 var keysDown = {};
 var joyVec = [{x:0,y:0},{x:0,y:0}];
 var joyActiveId = [null, null];    // 各側搖桿目前按住的 pointerId；同側拖卡與搖桿互斥，避免第二指干擾
@@ -1054,6 +1406,7 @@ function reset(){
     sides:[freshSide(), freshSide()],
     buildings:[], units:[], shots:[], particles:[], floaters:[], rings:[], beams:[], ghosts:[], cracks:[], pillars:[], flashes:[], portals:[],
     heroes:[freshHero(0), freshHero(1)],
+    terrain:[], aiMemory:{counts:{}, t:-99, gate:1},
     aiTimer:1.6, aiFocusGate:1, aiFocusTimer:5, aiBuildTimer:0.8, aiHeroTimer:0,
     shake:0, bannerTimer:0, toastTimer:0,
     warned:{}, coreStage:[0,0], coreHitAt:[-99,-99],
@@ -1061,6 +1414,8 @@ function reset(){
     announcedLeader:-1, lastLeadAnnounceAt:-99, suddenHp:null,
     bannerKind:"", bannerMiniAt:0, endT:0, endFlash:0, endFxAt:0, endKind:""
   };
+  genTerrain();            // 每局隨機對稱地形（新路線）
+  recomputeOrigPathLen();  // 繞路上限以本局地形路徑為基準
   selCell = [null, null];
   deployQueue = [[], []]; wallQueue = [[], []]; wallPlan = [null, null];
   selectedUnit = [null, null]; inspect = null; dragState = null; queueSig = ["", ""];
@@ -1074,6 +1429,11 @@ function reset(){
   syncHud(true);
   draw();
 }
+window.__twinBanners = { counterMul:counterMul, visibleTo:visibleTo,
+  terrain:function(){ return state ? state.terrain : []; },
+  view:function(){ return arenaView; },
+  paths:function(){ return [0,1].map(function(side){ return [0,1,2].map(function(g){
+    var pth = gatePath(side,g,null,null); return pth ? pth.length-1 : null; }); }); } };
 window.__arenaMetrics = function(){
   return state ? JSON.parse(JSON.stringify({ t:state.t, tier:state.overloadTier,
     suddenDeath:state.suddenDeath, coreHp:[state.sides[0].hp,state.sides[1].hp],
@@ -1187,12 +1547,13 @@ var btns = [[],[]], gateBtns = [[],[]], modeBtns = [[],[]];
         var u = UNITS[k];
         var b = document.createElement("button");
         b.className = "unit-btn";
-        b.setAttribute("aria-label", "拖到城門或點按派"+unitName(side,k)+"，花費 "+u.cost+" 魔力");
-        b.title = "按住拖到上／中／下門放開派兵，或點按快速派兵；冷卻／魔力不足時點按可預派排隊（最多 2）；快捷鍵 "+KEY_HINTS[side][i];
+        b.setAttribute("aria-label", "拖到城門或點按派"+unitName(side,k)+"，花費 "+u.cost+" 魔力，相剋："+COUNTER_TEXT[k]);
+        b.title = unitName(side,k)+"（"+ROLE_NAME[k]+"）"+COUNTER_TEXT[k]+"；剋制傷害 1.6 倍、被剋 0.6 倍。按住拖到上／中／下門放開派兵，或點按快速派兵；快捷鍵 "+KEY_HINTS[side][i];
         b.innerHTML =
           '<span class="qbadge"></span><span class="key">'+KEY_HINTS[side][i]+'</span>' +
           unitSvg(side,k) +
-          '<span class="utext"><span class="uname">'+unitShort(side,k)+'</span><br><span class="udesc">'+unitDesc(side,k)+'</span></span>' +
+          '<span class="utext"><span class="uname">'+unitShort(side,k)+'</span> <span class="udesc">'+HABIT_TEXT[k]+'</span>' +
+          '<span class="ucounter">'+COUNTER_TEXT[k]+'</span></span>' +
           '<span class="ucost">◆'+u.cost+'</span><span class="cd"></span>';
         b.addEventListener("click", function(){
           if (suppressClick["unit-"+side+"-"+k]) return;
@@ -1304,12 +1665,93 @@ function canDeploy(side, key){
   if (spec.maxAlive && aliveCount(side,key) >= spec.maxAlive) return false;
   return state.phase==="playing" && S.energy >= spec.cost && S.cds[key] <= 0;
 }
+/* 兵種行進習慣：加權尋路（成本恆正、與 BFS 同阻擋集，保證不死鎖；牆塔仍可改道） */
+function cellCostFor(side, type, col, row){
+  var cost = 1, cx = cellCX(col), cy = cellCY(row);
+  var terr = terrainAt(col,row);
+  var edge = (row===0 || row===ROWS-1), center = (row===3 || row===4);
+  if (type==="armor"){           // 主路正面推進
+    cost = center ? 0.78 : edge ? 1.35 : 1.05;
+    if (terr) cost += 0.5;
+  } else if (type==="scout"){    // 側翼小路 + 森林掩護 + 避塔
+    cost = edge ? 0.72 : center ? 1.3 : 1.0;
+    if (terr && terr.kind==="forest") cost = 0.55;
+    state.buildings.forEach(function(b){
+      if (b.side!==side && b.type==="tower" && !b.dead &&
+          (side===1 || entityVisibleTo(0,b)) &&
+          Math.hypot(b.x-cx,b.y-cy) <= BUILDINGS.tower.range) cost += 2.6;
+    });
+  } else if (type==="sniper"){   // 後排/掩體旁停步射擊，避塔火力
+    cost = center ? 1.12 : 1.0;
+    var adjTerr = [[1,0],[-1,0],[0,1],[0,-1]].some(function(dd){ return terrainAt(col+dd[0],row+dd[1]); });
+    if (adjTerr) cost *= 0.78;
+    state.buildings.forEach(function(b){
+      if (b.side!==side && b.type==="tower" && !b.dead &&
+          Math.hypot(b.x-cx,b.y-cy) <= BUILDINGS.tower.range) cost += 1.1;
+    });
+  } else if (type==="pulse"){    // 跟隨騎士後方（移動邏輯另處理），路徑偏好友軍附近
+    cost = 1.05;
+    state.units.forEach(function(a){
+      if (a.side===side && a.type==="armor" && !a.dead &&
+          Math.hypot(a.x-cx,a.y-cy) < CELL*2.2) cost *= 0.72;
+    });
+  } else if (type==="bomber"){   // 最短路直衝建築群聚，避開弓箭手視線
+    cost = 1;
+    state.units.forEach(function(e){
+      if (e.side!==side && e.type==="sniper" && !e.dead &&
+          entityVisibleTo(side,e) &&
+          Math.hypot(e.x-cx,e.y-cy) <= UNITS.sniper.range) cost += 3.2;
+    });
+    var nearBuilding = state.buildings.some(function(b){
+      return b.side!==side && !b.dead && Math.abs(b.col-col)+Math.abs(b.row-row) <= 1; });
+    if (nearBuilding) cost *= 0.68;
+  }
+  return Math.max(0.3, cost);
+}
+function weightedPath(side, type, startCells, targetCells, blocked){
+  var dist = {}, prev = {}, open = [];
+  var targetKeys = {};
+  targetCells.forEach(function(c){ targetKeys[c.col+","+c.row] = true; });
+  startCells.forEach(function(c){
+    var k = c.col+","+c.row;
+    if (blocked[k] || dist[k] !== undefined) return;
+    dist[k] = 0; prev[k] = null; open.push({col:c.col,row:c.row,d:0});
+  });
+  var found = null;
+  while (open.length){
+    var bi = 0;
+    for (var i=1;i<open.length;i++) if (open[i].d < open[bi].d) bi = i;
+    var cur = open.splice(bi,1)[0], ck = cur.col+","+cur.row;
+    if (cur.d > dist[ck]) continue;
+    if (targetKeys[ck]){ found = cur; break; }
+    var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (var j=0;j<4;j++){
+      var nc = cur.col+dirs[j][0], nr = cur.row+dirs[j][1];
+      if (nc<0 || nc>=COLS || nr<0 || nr>=ROWS) continue;
+      var nk = nc+","+nr;
+      if (blocked[nk]) continue;
+      var nd = cur.d + cellCostFor(side, type, nc, nr);
+      if (dist[nk] === undefined || nd < dist[nk]){
+        dist[nk] = nd; prev[nk] = cur; open.push({col:nc,row:nr,d:nd});
+      }
+    }
+  }
+  if (!found) return null;
+  var path = [], node = found;
+  while (node){ path.unshift({col:node.col,row:node.row}); node = prev[node.col+","+node.row]; }
+  return path;
+}
+function unitGatePath(side, type, gate, extraBlock, removedCell, viewerSide){
+  return weightedPath(side, type, gateCells(side,gate), coreCells(side),
+                      blockedSet(extraBlock, removedCell, viewerSide));
+}
 function computeUnitPath(u){
   var col = Math.max(0, Math.min(COLS-1, Math.floor((u.x-GX)/CELL)));
   var row = Math.max(0, Math.min(ROWS-1, Math.floor((u.y-GY)/CELL)));
   var blocked = blockedSet(null, null);
   delete blocked[col + "," + row];            // 自己站的格子不算阻擋
-  var path = bfsPath([{col:col,row:row}], coreCells(u.side), blocked);
+  var path = weightedPath(u.side, u.type, [{col:col,row:row}], coreCells(u.side), blocked) ||
+             bfsPath([{col:col,row:row}], coreCells(u.side), blocked);
   if (!path){ u.waypoints = []; return; }
   u.waypoints = path.slice(1).map(function(c){ return {x:cellCX(c.col), y:cellCY(c.row)}; });
   u.waypoints.push({ x: CORE_X[1-u.side] - dirOf(u.side)*52, y: CORE_Y });
@@ -1367,7 +1809,7 @@ function tryDeploy(side, key, fromHuman, gateOverride){
     atkAnim:0, chargeT:0, chargeTarget:null, fuseT:-1, slowT:0, slowMul:1, healFxT:0
   };
   // 第一個路點：該門尋路的第一格
-  var path = gatePath(side, gate, null, null);
+  var path = unitGatePath(side, key, gate, null, null);
   if (path && path.length) unit.waypoints.push({x:cellCX(path[0].col), y:cellCY(path[0].row)});
   state.units.push(unit);
   computeUnitPath(unit);
@@ -1394,6 +1836,7 @@ function validateBuild(side, type, col, row, extraPlan){
   var range = buildCols(side);
   if (col < range[0] || col > range[1] || row < 0 || row >= ROWS)
     return {ok:false, kind:"place", reason:"只能建在自己半場（城門與基地前禁建）"};
+  if (terrainAt(col,row)) return {ok:false, kind:"place", reason:"這格是地形障礙（岩石／森林），不能建造"};
   if (buildingAt(col,row)) return {ok:false, kind:"place", reason:"這格已有建築（點它看血量／拆除退款）"};
   if (extraPlan && extraPlan.some(function(c){ return c.col===col && c.row===row; }))
     return {ok:false, kind:"place", reason:"這格已在建牆計畫中"};
@@ -1626,8 +2069,9 @@ function dragTargetPoint(e){
 }
 function arenaPointFromClient(cx, cy){
   var rect = canvas.getBoundingClientRect();
-  return { x:(cx-rect.left)/rect.width*W, y:(cy-rect.top)/rect.height*H,
-           inside: cx>=rect.left && cx<=rect.right && cy>=rect.top && cy<=rect.bottom };
+  var x = (cx-rect.left-arenaView.ox)/arenaView.scale;
+  var y = (cy-rect.top-arenaView.oy)/arenaView.scale;
+  return { x:x, y:y, inside: x>=0 && x<=W && y>=0 && y<=H };  // 戰場外（dock/HUD）= 拖回取消區
 }
 function nearestGate(y){
   var best = 1, bd = 1e9;
@@ -1664,7 +2108,7 @@ function computeDragTarget(d, pt){
       return {valid:false, cancel:false, cell:cell, gate:gate,
               status:"✕ 敵方半場不能派兵 — 拖回自己半場／城門，或放開取消"};
     var block = unitBlock;
-    var path = gatePath(d.side, gate, null, null);
+    var path = unitGatePath(d.side, d.key, gate, null, null, d.side);
     var pathTxt = path ? "路徑 "+(path.length-1)+" 格" : "";
     if (block && block.kind==="max")
       return {valid:false, cancel:false, cell:cell, gate:gate, status:"✕ "+block.text+" — 放開取消"};
@@ -1703,7 +2147,7 @@ function computeDragTarget(d, pt){
   if (!vt.ok)
     return {valid:false, cancel:false, cell:cell, gate:null,
             status:"✕ 不可建："+vt.reason+" — 放開取消不扣費"};
-  var foeP = gatePath(1-d.side, selectedGate[1-d.side], [cell], null);
+  var foeP = gatePath(1-d.side, selectedGate[1-d.side], [cell], null, d.side);
   return {valid:true, cell:cell, gate:null,
           status:"✓ 放開建造"+buildingName(d.side,"tower")+" ◆60 · 射程 2.5 格"+(foeP ? " · 敵路徑 "+(foeP.length-1)+" 格" : "")};
 }
@@ -1875,6 +2319,8 @@ function dropCardDrag(d, cancelled){
 /* ================= 英雄 ================= */
 function heroCellFree(x, y){
   if (x < GX-34 || x > GX+COLS*CELL+34 || y < GY+12 || y > GY+ROWS*CELL-12) return false;
+  var col = Math.floor((x-GX)/CELL), row = Math.floor((y-GY)/CELL);
+  if (terrainAt(col,row)) return false;
   for (var i=0;i<state.buildings.length;i++){
     var b = state.buildings[i];
     if (Math.abs(x-b.x) < CELL/2+13 && Math.abs(y-b.y) < CELL/2+13) return false;
@@ -1953,7 +2399,7 @@ function castSkill(side, fromHuman){
   var h = state.heroes[side];
   if (h.dead){ if (fromHuman){ showToast(heroName(side)+"復活中（"+Math.ceil(h.respawnT)+" 秒）"); sfx.deny(); } return false; }
   if (h.skillCd > 0){ if (fromHuman){ showToast(skillName(side)+"冷卻中（"+Math.ceil(h.skillCd)+" 秒）"); sfx.deny(); } return false; }
-  h.skillCd = HERO.skillCd; h.recoil = 1; h.skillAnim = 1; h.atkAnim = 1;
+  h.skillCd = HERO.skillCd; h.recoil = 1; h.skillAnim = 1; h.atkAnim = 1; h.revealT = 3;
   // 多層擴散光環（錯開延遲）＋地面裂紋＋符文光＋粒子＋輕震屏
   addRing(h.x, h.y-10, HERO.skillRadius, side, 0, 7);
   addRing(h.x, h.y-10, HERO.skillRadius*.78, side, .1, 5);
@@ -2024,67 +2470,91 @@ function nearestFreeCell(col, row){
       var k = nc+","+nr;
       if (seen[k]) continue;
       seen[k] = true;
-      if (!buildingAt(nc,nr)) return {col:nc, row:nr};
+      if (!buildingAt(nc,nr) && !terrainAt(nc,nr)) return {col:nc, row:nr};
       queue.push({col:nc,row:nr});
     }
   }
   return null;
 }
 function aiHeroThink(h, dt){
+  var d = DIFF[difficulty];
   state.aiHeroTimer -= dt;
-  var retreat = h.hp < h.maxHp*0.4; // 40% 撤退整補
-  // 技能：半徑內 3 名以上敵兵
-  var near = state.units.filter(function(e){
+  /* 低血撤退回基地回血（既有基地回復），回滿 78% 再進場 */
+  if (!h.aiRetreating && h.hp < h.maxHp*d.heroRetreat) h.aiRetreating = true;
+  if (h.aiRetreating && h.hp > h.maxHp*0.78) h.aiRetreating = false;
+  var retreat = !!h.aiRetreating;
+  /* 技能：群聚/敵英雄貼身/自爆引信在範圍內 */
+  var nearUnits = state.units.filter(function(e){
     return !e.dead && e.side===0 && Math.hypot(e.x-h.x, e.y-h.y) <= HERO.skillRadius;
-  }).length;
-  if (near >= 3) castSkill(1, false);
+  });
+  var foeHeroNear = !state.heroes[0].dead &&
+    Math.hypot(state.heroes[0].x-h.x, state.heroes[0].y-h.y) <= HERO.skillRadius;
+  var fuseNear = nearUnits.some(function(e){ return e.type==="bomber" && e.fuseT>=0; });
+  if (nearUnits.length >= d.heroSkillNear || (nearUnits.length>=2 && foeHeroNear) || fuseNear)
+    castSkill(1, false);
   if (state.aiHeroTimer <= 0){
-    state.aiHeroTimer = 0.5;
+    state.aiHeroTimer = difficulty==="hard" ? 0.28 : difficulty==="normal" ? 0.4 : 0.6;
     var target = null;
-    if (retreat) target = {col:COLS-2, row:2};
-    else {
-      var invaders = state.units.filter(function(u){ return u.side===0 && !u.dead && u.x > W/2; });
-      if (invaders.length >= 2){
+    if (retreat){
+      target = {col:COLS-2, row:3};
+    } else {
+      var invaders = state.units.filter(function(u){
+        return u.side===0 && !u.dead && u.x > W/2 - 60 && entityVisibleTo(1,u); });
+      /* 切後排：優先自爆引信 > 法師 > 弓箭手 > 低血（迷霧下只追看得見的） */
+      var backline = invaders.slice().sort(function(a,b){
+        function pri(u){ return (u.type==="bomber"&&u.fuseT>=0?100:u.type==="pulse"?60:
+          u.type==="sniper"?50:u.type==="scout"?15:0) + (1-u.hp/u.maxHp)*25; }
+        return pri(b)-pri(a);
+      })[0];
+      var underTower = state.buildings.filter(function(b){
+        return b.side===0 && b.type==="tower" && !b.dead &&
+               Math.hypot(b.x-h.x, b.y-h.y) <= BUILDINGS.tower.range;
+      })[0];
+      var foeInRange = invaders.some(function(e){
+        return Math.hypot(e.x-h.x,e.y-h.y) < HERO.range+46; });
+      if (backline && (invaders.length>=2 || backline.type==="pulse" || backline.type==="sniper" ||
+                       (backline.type==="bomber" && backline.fuseT>=0))){
+        target = { col:Math.max(9,Math.min(COLS-2,Math.floor((backline.x-GX)/CELL))),
+                   row:Math.max(0,Math.min(ROWS-1,Math.floor((backline.y-GY)/CELL))) };
+      } else if (underTower && !foeInRange){
+        /* 躲塔：垂直橫移出射程，不站著挨打 */
+        var awayRow = h.y < underTower.y ? Math.max(0,Math.floor((h.y-GY)/CELL)-2)
+                                         : Math.min(ROWS-1,Math.floor((h.y-GY)/CELL)+2);
+        target = { col:Math.min(COLS-2,Math.floor((h.x-GX)/CELL)+2), row:awayRow };
+        h.aiBackoffUntil = state.t + 2.5;
+      } else if (invaders.length >= 1){
         var ax = invaders.reduce(function(a,u){return a+u.x;},0)/invaders.length;
         var ay = invaders.reduce(function(a,u){return a+u.y;},0)/invaders.length;
-        target = { col:Math.max(8,Math.min(COLS-2,Math.floor((ax-GX)/CELL))),
+        target = { col:Math.max(9,Math.min(COLS-2,Math.floor((ax-GX)/CELL))),
                    row:Math.max(0,Math.min(ROWS-1,Math.floor((ay-GY)/CELL))) };
-      } else if (state.t < h.aiBackoffUntil) {
-        target = { col:10, row:Math.max(0,Math.min(ROWS-1,Math.floor((h.y-GY)/CELL))) };
+      } else if (state.t < h.aiBackoffUntil){
+        target = { col:12, row:Math.max(0,Math.min(ROWS-1,Math.floor((h.y-GY)/CELL))) };
       } else {
-        // 只推進至中線附近（col 8，右半場第一欄），不深入磨塔
-        var path = gatePath(1, state.aiFocusGate, null, null) || [];
-        for (var pi=0; pi<path.length; pi++) if (path[pi].col <= 8){ target = path[pi]; break; }
-        if (!target && path.length) target = path[path.length-1];
-        // 站在敵塔射程內又沒敵人可打時後撤，避免白白挨打
-        var foeNear2 = state.units.some(function(e){
-          return !e.dead && e.side===0 && Math.hypot(e.x-h.x,e.y-h.y) < HERO.range+40;
-        });
-        var underTower = state.buildings.some(function(b){
-          return b.side===0 && b.type==="tower" && !b.dead &&
-                 Math.hypot(b.x-h.x, b.y-h.y) <= BUILDINGS.tower.range;
-        });
-        if (underTower && !foeNear2){
-          h.aiBackoffUntil = state.t + 3;
-          target = { col:10, row:target ? target.row : 2 };
-        }
+        /* 優勢/兵力佔優才壓到中線切後排，劣勢守 col 12 拖決戰；不深入磨塔 */
+        var myPower = state.units.filter(function(u){return u.side===1&&!u.dead;})
+          .reduce(function(a,u){return a+unitPower(u);},0);
+        var press = state.sides[1].hp >= state.sides[0].hp - 40 && myPower > 45;
+        var path = gatePath(1, state.aiFocusGate, null, null, 1) || [];
+        var limitCol = press ? 9 : 12;
+        for (var pi=0; pi<path.length; pi++) if (path[pi].col <= limitCol){ target = path[pi]; break; }
+        if (!target && path.length) target = {col:Math.max(limitCol,path[path.length-1].col), row:path[path.length-1].row};
       }
     }
-    if (target) target = nearestFreeCell(target.col, target.row); // 含撤退目標被佔據時換最近空格
+    if (target) target = nearestFreeCell(target.col, target.row);
     if (target){
       var hc = { col:Math.max(0,Math.min(COLS-1,Math.floor((h.x-GX)/CELL))),
                  row:Math.max(0,Math.min(ROWS-1,Math.floor((h.y-GY)/CELL))) };
       var blocked = blockedSet(null,null);
       delete blocked[hc.col+","+hc.row];
-      var p = bfsPath([hc],[target],blocked);
-      h.aiPath = p ? p.slice(1).map(function(c){ return {x:cellCX(c.col),y:cellCY(c.row)}; }) : [];
+      var pth = bfsPath([hc],[target],blocked);
+      h.aiPath = pth ? pth.slice(1).map(function(c){ return {x:cellCX(c.col),y:cellCY(c.row)}; }) : [];
     } else h.aiPath = [];
   }
   if (!retreat){
     var foeNear = state.units.some(function(e){
       return !e.dead && e.side===0 && Math.hypot(e.x-h.x,e.y-h.y) < HERO.range+24;
     }) || (!state.heroes[0].dead && Math.hypot(state.heroes[0].x-h.x,state.heroes[0].y-h.y) < HERO.range+24);
-    if (foeNear) return; // 停下來打
+    if (foeNear && h.hp > h.maxHp*0.5) return; // 血量健康才停下來打
   }
   var wp = h.aiPath[0];
   if (wp){
@@ -2132,7 +2602,8 @@ function updateHeroes(dt, dmgMul){
     state.units.forEach(function(e){
       if (e.dead || e.side===h.side) return;
       var d = Math.hypot(e.x-h.x, e.y-h.y);
-      if (d <= HERO.range + UNITS[e.type].radius && d < bestD){ bestD = d; target = e; targetHero = null; }
+      var sc = targetScore(h.side, e, d);
+      if (d <= HERO.range + UNITS[e.type].radius && sc < bestD){ bestD = sc; target = e; targetHero = null; }
     });
     var foe = state.heroes[1-h.side];
     if (!foe.dead){
@@ -2140,6 +2611,7 @@ function updateHeroes(dt, dmgMul){
       if (fd <= HERO.range + HERO.radius && fd < bestD){ bestD = fd; target = null; targetHero = foe; }
     }
     if (target || targetHero){
+      h.revealT = Math.max(h.revealT||0, 1.2);
       var tx = target ? target.x : targetHero.x, ty = (target ? target.y : targetHero.y) - 28;
       h.face = tx >= h.x ? 1 : -1;
       if (h.atkCd <= 0){
@@ -2189,81 +2661,119 @@ function updateHeroes(dt, dmgMul){
 
 /* ================= 電腦 AI ================= */
 function unitPower(u){ return UNITS[u.type].cost * (0.35 + 0.65*u.hp/u.maxHp); }
+/* AI 集火優先序：自爆（拆彈）> 法師 > 弓箭手後排 > 低血；玩家單位維持最近目標（手動操作） */
+function targetScore(attackerSide, e, dist, attackerType){
+  if (attackerType==="scout" && (e.type==="sniper" || e.type==="pulse")) return dist - 46;  // 盜賊切後排
+  if (!(mode==="ai" && attackerSide===1)) return dist;
+  var bonus = e.type==="bomber" ? 95 : e.type==="pulse" ? 58 : e.type==="sniper" ? 48 :
+              e.type==="scout" ? 12 : 0;
+  bonus += (1 - e.hp/e.maxHp) * 34;
+  if (e.fuseT >= 0) bonus += 80;
+  return dist - bonus;
+}
 function aiThink(){
-  var me = state.sides[1];
+  var me = state.sides[1], d = DIFF[difficulty];
   var afford = UNIT_KEYS.filter(function(k){ return canDeploy(1,k); });
   if (!afford.length) return;
-  var d = DIFF[difficulty];
-
   if (Math.random() < d.mistake){
-    if (Math.random() < 0.4 && me.energy < 85*d.reserve) return;
+    if (Math.random() < 0.45 && me.energy < 85*d.reserve) return;
     tryDeploy(1, afford[Math.floor(Math.random()*afford.length)], false, Math.floor(Math.random()*3));
     return;
   }
-  // 威脅評估：敵兵已進我半場的戰力與接近基地程度，決定防守門
-  var invaders = state.units.filter(function(u){ return u.side===0 && !u.dead && u.x > W/2; });
-  var threatPower = invaders.reduce(function(s,u){ return s+unitPower(u); }, 0);
-  var myPower = state.units.filter(function(u){ return u.side===1 && !u.dead; })
-                           .reduce(function(s,u){ return s+unitPower(u); }, 0);
-  var gate = state.aiFocusGate, defending = false;
-  if (threatPower > 30 && threatPower > myPower*0.8 && invaders.length){
-    var avgY = invaders.reduce(function(s,u){ return s+u.y; }, 0) / invaders.length;
-    gate = avgY < gateY(0)+CELL ? 0 : avgY > gateY(2)-CELL ? 2 : 1;
-    defending = true;
+  /* 迷霧限制：只看得見的玩家單位 + 最後已知陣容記憶（不全知） */
+  var foeVisible = state.units.filter(function(u){ return u.side===0 && !u.dead && entityVisibleTo(1,u); });
+  var invaders = foeVisible.filter(function(u){ return u.x > W/2; });
+  if (foeVisible.length){
+    var counts = {};
+    foeVisible.forEach(function(u){ counts[u.type] = (counts[u.type]||0)+1; });
+    var cy = foeVisible.reduce(function(a,u){return a+u.y;},0)/foeVisible.length;
+    state.aiMemory = { counts:counts, t:state.t,
+      gate: cy < gateY(0)+CELL ? 0 : cy > gateY(2)-CELL ? 2 : 1 };
+  }
+  var memAge = state.t - state.aiMemory.t;
+  var memWeight = memAge < 6 ? 0.55 : memAge < 18 ? 0.3 : 0;   // 記憶衰減（困難預判靠它提前佈防）
+  var foeCounts = {};
+  UNIT_KEYS.forEach(function(k){
+    foeCounts[k] = foeVisible.filter(function(u){return u.type===k;}).length +
+                   (state.aiMemory.counts[k]||0) * memWeight;
+  });
+  var threatPower = invaders.reduce(function(sum,u){ return sum+unitPower(u); }, 0);
+  var myUnits = state.units.filter(function(u){ return u.side===1 && !u.dead; });
+  var myPower = myUnits.reduce(function(sum,u){ return sum+unitPower(u); }, 0);
+  var coreDiff = state.sides[1].hp - state.sides[0].hp;   // >0 優勢，<0 劣勢
+  var behind = coreDiff < -70, ahead = coreDiff > 70;
+  var defending = threatPower > 26 && threatPower > myPower*0.75 && invaders.length > 0;
+
+  /* 選門：防守迎擊入侵重心；進攻挑已知防線最弱/路徑最短的門壓門 */
+  var gate = state.aiFocusGate;
+  if (defending){
+    var wy = invaders.reduce(function(a,u){ return a+u.y*unitPower(u); },0) / Math.max(1,threatPower);
+    gate = wy < gateY(0)+CELL ? 0 : wy > gateY(2)-CELL ? 2 : 1;
+    state.aiFocusGate = gate;
   } else if (state.aiFocusTimer <= 0){
-    // 主攻門維持 4–6 秒重評：偏好路徑短的門，加隨機
     var best = 1, bestScore = -1e9;
     [0,1,2].forEach(function(g){
-      var p = gatePath(1, g, null, null);
-      var score = -(p ? p.length : 99) + Math.random()*7;
+      var path = gatePath(1, g, null, null, 1) || [];   // 依已知建築估路徑（迷霧）
+      var seenTowers = state.buildings.filter(function(b){
+        return b.side===0 && b.type==="tower" && b.seenByAI &&
+          path.some(function(c){ return Math.hypot(cellCX(c.col)-b.x, cellCY(c.row)-b.y) <= BUILDINGS.tower.range; });
+      }).length;
+      var score = -(path.length) - seenTowers*5 + Math.random()*(difficulty==="hard"?3:8);
+      if (difficulty==="hard" && state.aiMemory.gate===g) score += 2.5;  // 預判玩家主攻門反壓
       if (score > bestScore){ bestScore = score; best = g; }
     });
     state.aiFocusGate = best;
-    state.aiFocusTimer = 4 + Math.random()*2;
+    state.aiFocusTimer = difficulty==="hard" ? 3+Math.random()*1.5 : 4+Math.random()*2;
     gate = best;
   }
-  if (!defending && me.energy < 40*d.reserve && Math.random() < 0.3) return; // 存錢（保留放寬）
-  // 建造預算保留：塔還沒蓋滿 2 座前，不把魔力全花在派兵上
-  if (!defending && countBuildings(1,"tower") < 2 && me.energy < 92){
-    if (me.energy > 80 && afford.indexOf("scout")>=0 && Math.random() < 0.35)
-      tryDeploy(1, "scout", false, gate);
-    return;
+
+  /* 能量管理：留反制費（敵重裝多留法師錢、敵自爆留弓箭手錢…），不無腦花光 */
+  var holdFee = 0;
+  if (foeCounts.armor >= 1.6) holdFee = Math.max(holdFee, UNITS.pulse.cost);
+  if (foeCounts.bomber >= 0.8) holdFee = Math.max(holdFee, UNITS.sniper.cost);
+  if (foeCounts.sniper + foeCounts.pulse >= 1.6) holdFee = Math.max(holdFee, UNITS.scout.cost);
+  if (foeCounts.scout >= 1.6) holdFee = Math.max(holdFee, 30);
+  var towers = countBuildings(1,"tower");
+  if (!defending && towers < 2 && me.energy < 92 && !behind){
+    // 先存塔錢；但有明確克制機會（便宜反制）仍出兵
+    var cheapCounter = afford.some(function(k){
+      return UNITS[k].cost <= 35 && UNIT_KEYS.some(function(t){
+        return foeCounts[t] >= 1 && counterMul(k,t) > 1; });
+    });
+    if (!cheapCounter) return;
   }
 
-  var foe = state.units.filter(function(u){ return u.side===0 && !u.dead; });
-  var myUnits = state.units.filter(function(u){ return u.side===1 && !u.dead; });
-  var foeArmor  = foe.filter(function(u){return u.type==="armor";}).length;
-  var foeSniper = foe.filter(function(u){return u.type==="sniper";}).length;
-  var foeBomber = foe.filter(function(u){return u.type==="bomber";}).length;
-  var myArmor   = myUnits.filter(function(u){return u.type==="armor";}).length;
-  var mySniper  = myUnits.filter(function(u){return u.type==="sniper";}).length;
-  var myPulse   = myUnits.filter(function(u){return u.type==="pulse";}).length;
-  var myBomber  = myUnits.filter(function(u){return u.type==="bomber";}).length;
-  var pick = null;
-  // 法師：敵群入侵或重裝兵推進時減速控場（上限 2 名由 canDeploy 把關）
-  if (afford.indexOf("pulse")>=0 && myPulse<2 &&
-      ((defending && invaders.length>=3) || foeArmor>=2) && Math.random()<0.8) pick = "pulse";
-  // 爆破：剋弓箭手與密集重裝兵，但怕集火，控制頻率不無腦刷
-  else if (afford.indexOf("bomber")>=0 && myBomber<2 &&
-      (foeSniper>=1 || foeArmor>=2 || (defending && invaders.length>=4)) && Math.random()<0.55) pick = "bomber";
-  // 敵爆破來襲：快速兵/弓箭手集火拆彈優先
-  else if (foeBomber>=1 && afford.indexOf("sniper")>=0 && Math.random()<0.7) pick = "sniper";
-  else if (defending && myArmor===0 && afford.indexOf("armor")>=0) pick = "armor";
-  else if (foeArmor>=1 && mySniper<2 && afford.indexOf("sniper")>=0 && Math.random()<0.8) pick = "sniper";
-  else if (foeSniper>=1 && afford.indexOf("scout")>=0 && Math.random()<0.7) pick = "scout";
-  else if (myArmor===0 && me.energy>=65*d.reserve && afford.indexOf("armor")>=0) pick = "armor";
-  else if (mySniper===0 && me.energy>=55*d.reserve && afford.indexOf("sniper")>=0 && Math.random()<0.7) pick = "sniper";
-  else if (me.energy >= 110*d.reserve){
-    var rich = Math.random();
-    pick = rich<0.34 && afford.indexOf("armor")>=0 ? "armor"
-         : rich<0.58 && afford.indexOf("sniper")>=0 ? "sniper"
-         : rich<0.76 && afford.indexOf("pulse")>=0 ? "pulse"
-         : rich<0.9 && afford.indexOf("bomber")>=0 ? "bomber" : "scout";
-  }
-  else if (myPulse===0 && me.energy>=78*d.reserve && afford.indexOf("pulse")>=0 && Math.random()<0.45) pick = "pulse";
-  else if (myBomber===0 && me.energy>=68*d.reserve && afford.indexOf("bomber")>=0 && Math.random()<0.4) pick = "bomber";
-  else if (Math.random() < 0.65/d.reserve && afford.indexOf("scout")>=0) pick = "scout";
-  if (pick && afford.indexOf(pick)>=0) tryDeploy(1, pick, false, gate);
+  /* 依陣容評分選克制兵（相剋權重依難度；普通已具挑戰、困難更精準） */
+  var myCounts = {};
+  UNIT_KEYS.forEach(function(k){ myCounts[k] = myUnits.filter(function(u){return u.type===k;}).length; });
+  var noise = difficulty==="easy" ? 46 : difficulty==="normal" ? 16 : 5;
+  var pick = null, pickScore = -1e9;
+  afford.forEach(function(k){
+    var score = (Math.random()-0.5) * noise;
+    UNIT_KEYS.forEach(function(t){
+      score += foeCounts[t] * (counterMul(k,t)-1) * 30 * d.counterW;
+    });
+    score -= myCounts[k] * 9;                              // 混編，不單刷一種
+    if (myCounts[k] >= 5) score -= 42;
+    score -= UNITS[k].cost * 0.07;
+    if (k==="armor" && myCounts.armor===0) score += defending||behind ? 24 : 15;
+    if (k==="pulse" && invaders.length>=3) score += 22;    // 群聚減速控場
+    if (k==="pulse" && foeCounts.armor>=1) score += 10;
+    if (k==="bomber" && (invaders.length>=4 || ahead)) score += 16;  // 剋群聚/壓門拆建築
+    if (k==="bomber" && foeCounts.sniper>=1.5) score -= 18;          // 怕弓箭手集火
+    if (k==="sniper" && foeCounts.bomber>=0.8) score += 20;          // 集火拆彈
+    if (k==="scout" && ahead) score += 8;
+    if (defending && (k==="armor"||k==="pulse"||k==="sniper")) score += 10;
+    if (behind && (k==="armor"||k==="pulse")) score += 12;           // 劣勢守塔拖決戰
+    if (me.energy >= 115 && UNITS[k].cost >= 40) score += 10;        // 富裕時出重兵
+    if (score > pickScore){ pickScore = score; pick = k; }
+  });
+  if (!pick) return;
+  var isCounter = UNIT_KEYS.some(function(t){ return foeCounts[t]>=0.8 && counterMul(pick,t)>1; });
+  if (!defending && !isCounter && me.energy - UNITS[pick].cost < holdFee && me.energy < 112 &&
+      Math.random() < (difficulty==="easy" ? 0.4 : 0.85)) return;    // 留反制費等克制時機
+  if (!defending && pickScore < -6 && me.energy < 82*d.reserve) return;  // 沒好選擇先存錢
+  tryDeploy(1, pick, false, gate);
 }
 
 /* AI 建造：首次 0.8 秒評估，之後簡單 6 秒／普通 4 秒／困難 3 秒（含反應延遲抖動），每次最多 1 座，同費用同冷卻 */
@@ -2272,9 +2782,17 @@ function aiBuildThink(){
   var towers = countBuildings(1,"tower"), walls = countBuildings(1,"wall");
   var range = buildCols(1);
   // 敵方三門路徑格集合（評估塔覆蓋與牆的繞路效果）
-  var foePaths = [0,1,2].map(function(g){ return gatePath(0, g, null, null) || []; });
+  var foePaths = [0,1,2].map(function(g){ return gatePath(0, g, null, null, 1) || []; });  // 迷霧：依已知建築
   var pathCells = {};
-  foePaths.forEach(function(p){ p.forEach(function(c){ pathCells[c.col+","+c.row] = true; }); });
+  foePaths.forEach(function(p){ p.forEach(function(c){
+    var k = c.col+","+c.row; pathCells[k] = (pathCells[k]||0)+1; }); });
+  var invaderPower = state.units.filter(function(u){ return u.side===0 && !u.dead && u.x>W/2; })
+    .reduce(function(sum,u){ return sum+unitPower(u); },0);
+  var behindB = state.sides[1].hp < state.sides[0].hp - 70;
+  function terrainAdj(col,row){
+    var n=0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dd){
+      if (terrainAt(col+dd[0],row+dd[1])) n++; }); return n;
+  }
 
   function bestTowerCell(){
     var best = null, bestScore = -1e9;
@@ -2283,9 +2801,15 @@ function aiBuildThink(){
       var cx = cellCX(col), cy = cellCY(row), cover = 0;
       Object.keys(pathCells).forEach(function(k){
         var parts = k.split(","), px = cellCX(+parts[0]), py = cellCY(+parts[1]);
-        if (Math.hypot(px-cx, py-cy) <= BUILDINGS.tower.range) cover++;
+        if (Math.hypot(px-cx, py-cy) <= BUILDINGS.tower.range) cover += pathCells[k];
       });
-      var score = cover*10 - Math.abs(col-11)*1.5 + Math.random()*d.buildNoise;
+      var overlap = 0;
+      state.buildings.forEach(function(b){
+        if (b.side===1 && b.type==="tower" && Math.hypot(b.x-cx,b.y-cy) < BUILDINGS.tower.range) overlap++;
+      });
+      var idealCol = behindB || invaderPower>40 ? 14 : 12;   // 劣勢守深處殺傷區，優勢前壓
+      var score = cover*9 + terrainAdj(col,row)*7 - overlap*16
+                - Math.abs(col-idealCol)*1.6 + Math.random()*d.buildNoise;
       if (score > bestScore){ bestScore = score; best = {col:col,row:row}; }
     }
     return best;
@@ -2312,8 +2836,12 @@ function aiBuildThink(){
         var p = gatePath(0, g, {col:col,row:row}, null);
         return s + (p ? p.length : 99);
       }, 0);
-      var score = gatesBlocked*2 + adjTower*3 + adjWall*1.5 + (newLen-baseLen)*3
-                - Math.abs(col-11)*0.3 + Math.random()*d.buildNoise*0.08;
+      var inTowerRange = state.buildings.some(function(b){
+        return b.side===1 && b.type==="tower" &&
+          Math.hypot(b.x-cellCX(col), b.y-cellCY(row)) <= BUILDINGS.tower.range; });
+      var score = gatesBlocked*3 + adjTower*3 + adjWall*1.5 + (newLen-baseLen)*4
+                + terrainAdj(col,row)*4 + (inTowerRange?5:0)
+                - Math.abs(col-12)*0.3 + Math.random()*d.buildNoise*0.08;
       if (score > bestScore){ bestScore = score; best = {col:col,row:row}; }
     });
     return best;
@@ -2321,8 +2849,14 @@ function aiBuildThink(){
 
 
   // 與玩家同費用、同冷卻、同上限；每次評估最多蓋 1 座，並保留派兵魔力（所有難度至少 25，確保至少能派一名快速兵 20）
-  var reserve = Math.max(25, state.overloadTier>=1 ? 12 : d.buildReserve);
+  var reserve = Math.max(behindB||invaderPower>50 ? 20 : 25,
+                         state.overloadTier>=1 ? 12 : d.buildReserve);  // 劣勢多花防禦、仍留反制費
   var early = state.t < 75;
+  if ((behindB || invaderPower>55) && towers < BUILDINGS.tower.max &&
+      me.energy >= BUILDINGS.tower.cost + 20){
+    var tcD = bestTowerCell();           // 劣勢/被壓：先守塔拖到決戰號角
+    if (tcD && tryBuild(1,"tower",tcD.col,tcD.row,false)) return;
+  }
   if (early && walls===0 && towers===0 && me.energy >= BUILDINGS.wall.cost + reserve){
     var wc0 = bestWallCell();           // 開局先牆改路徑
     if (wc0 && tryBuild(1,"wall",wc0.col,wc0.row,false)) return;
@@ -2424,9 +2958,13 @@ function muzzle(x,y,side,big){
 }
 function floater(x,y,text,color){ state.floaters.push({x:x,y:y,text:text,color:color,t:0}); }
 
-function damageUnit(u, dmg, attackerSide){
+function damageUnit(u, dmg, attackerSide, mul){
   if (u.dead) return;
   u.hp -= dmg; u.flash = 0.12;
+  if (mul && mul !== 1 && state.t - (u.counterFxAt||-9) > 0.9){
+    u.counterFxAt = state.t;
+    floater(u.x, u.y-62, mul > 1 ? "剋制！" : "抵抗", mul > 1 ? "#ffb347" : "#b9c4d0");
+  }
   if (u.hp > 0) burst(u.x, u.y-26, "#ffd97a", 3, 120);   // 受擊火花（致命一擊改走死亡預算）
   if (u.hp <= 0){
     u.dead = true;
@@ -2542,7 +3080,10 @@ function applyPulseBlast(sh){
     if (Math.hypot(e.x-sh.x1, e.y-24-sh.y1) <= spec.slowRadius){
       e.slowT = Math.max(e.slowT||0, spec.slowDur); e.slowMul = spec.slowMul;
       arcBeam(sh.x1, sh.y1, e.x, e.y-28, sh.side===0?"#9fdcff":"#7be495", .28, 2.2);
-      if (e !== sh.targetUnit) damageUnit(e, sh.dmg*.45, sh.side);
+      if (e !== sh.targetUnit){
+        var pmul = counterMul("pulse", e.type);
+        damageUnit(e, sh.dmg*.45*pmul, sh.side, pmul);
+      }
     }
   });
   var foe = state.heroes[1-sh.side];
@@ -2576,8 +3117,10 @@ function explodeBomber(u, soldierMul, buildingMul){
   state.units.slice().forEach(function(e){
     if (e.dead || e.side===u.side) return;
     var d = Math.hypot(e.x-cx, e.y-22-cy);
-    if (d <= spec.blastRadius + UNITS[e.type].radius)
-      damageUnit(e, spec.dmg*soldierMul*(d<42?1:.55), u.side);
+    if (d <= spec.blastRadius + UNITS[e.type].radius){
+      var bmul = counterMul("bomber", e.type);
+      damageUnit(e, spec.dmg*soldierMul*(d<42?1:.55)*bmul, u.side, bmul);
+    }
   });
   var foe = state.heroes[1-u.side];
   if (!foe.dead && Math.hypot(foe.x-cx, foe.y-30-cy) <= spec.blastRadius+14)
@@ -2752,6 +3295,14 @@ function update(dt){
   }
   state.portals = state.portals.filter(function(p){ p.t += dt; return p.t < p.life; });
   processQueues();
+  // 迷霧：顯形計時遞減；看過的敵建築記住位置（幽靈顯示/AI 依最後已知反應）
+  state.units.forEach(function(u){ u.revealT = Math.max(0,(u.revealT||0)-dt); });
+  state.heroes.forEach(function(h){ h.revealT = Math.max(0,(h.revealT||0)-dt); });
+  state.buildings.forEach(function(b){
+    b.revealT = Math.max(0,(b.revealT||0)-dt);
+    if (b.side===1 && visibleTo(0,b.x,b.y)) b.seenByPlayer = true;
+    if (b.side===0 && visibleTo(1,b.x,b.y)) b.seenByAI = true;
+  });
 
   if (mode==="ai"){
     state.aiTimer -= dt;
@@ -2788,7 +3339,8 @@ function update(dt){
     state.units.forEach(function(e){
       if (e.dead || e.side===b.side) return;
       var d = Math.hypot(e.x-b.x, e.y-24-(b.y-18));
-      if (d <= BUILDINGS.tower.range && d < best){ best = d; target = e; targetHero = null; }
+      var sc = targetScore(b.side, e, d);
+      if (d <= BUILDINGS.tower.range && sc < best){ best = sc; target = e; targetHero = null; }
     });
     var foeHero = state.heroes[1-b.side];
     if (!foeHero.dead){
@@ -2807,6 +3359,7 @@ function update(dt){
         fireFrom(b.x + Math.cos(b.angle)*22, b.y-18 + Math.sin(b.angle)*22,
                  tEnt.x, tEnt.y-24,
                  { side:b.side, source:'tower', targetUnit:target, targetHero:targetHero, dmg:BUILDINGS.tower.dmg*towerMul, speed:540, big:true });
+        b.revealT = 2.5;
         sfx.towerShoot();
       }
     } else if (b.atkCd < 0.1) b.atkCd = 0.1;
@@ -2839,7 +3392,7 @@ function update(dt){
         if (sd > 0.1 && sd < 26){
           var px = nx + sx/sd*(26-sd)*0.35, py = ny + sy/sd*(26-sd)*0.35;
           var pc = Math.floor((px-GX)/CELL), pr = Math.floor((py-GY)/CELL);
-          if (!buildingAt(pc,pr)){ nx = px; ny = py; }
+          if (!buildingAt(pc,pr) && !terrainAt(pc,pr)){ nx = px; ny = py; }
         }
       });
       u.x = nx; u.y = ny;
@@ -2891,7 +3444,7 @@ function update(dt){
       if (!trig && bCoreZone &&
           Math.hypot(CORE_X[1-u.side]-u.x, CORE_Y-u.y) <= spec.range + 48) trig = true;
       if (trig){
-        u.fuseT = spec.fuse; u.atkAnim = 1;
+        u.fuseT = spec.fuse; u.atkAnim = 1; u.revealT = 3;
         floater(u.x, u.y-70, "!", "#ff5c5c");
         burst(u.x, u.y-44, "#ff5c5c", 8, 130);   // 點燃瞬間立刻爆閃，預警從引信開始就清楚可見
         addRing(u.x, u.y-4, spec.blastRadius, u.side, 0, 4);
@@ -2907,7 +3460,8 @@ function update(dt){
     state.units.forEach(function(e){
       if (e.dead || e.side===u.side) return;
       var d = Math.hypot(e.x-u.x, e.y-u.y);
-      if (d <= spec.range + UNITS[e.type].radius && d < bestD){ bestD = d; target = e; targetHero = null; }
+      var sc = targetScore(u.side, e, d, u.type);
+      if (d <= spec.range + UNITS[e.type].radius && sc < bestD){ bestD = sc; target = e; targetHero = null; }
     });
     var foeHero2 = state.heroes[1-u.side];
     if (!foeHero2.dead){
@@ -2916,24 +3470,58 @@ function update(dt){
     }
     if (target || targetHero){
       var tEnt2 = target || targetHero;
+      var tDist = Math.hypot(tEnt2.x-u.x, tEnt2.y-u.y);
+      var minRange = u.type==="sniper" ? 88 : u.type==="pulse" ? 58 : 0;
+      if (minRange && tDist < minRange && u.chargeT<=0){
+        // 弓箭手/法師保持射程距離：被貼身時後撤拉開（不進地形/建築格）
+        var awayX = u.x + (u.x-tEnt2.x)/Math.max(1,tDist)*spec.speed*slowMul*dt;
+        var awayY = u.y + (u.y-tEnt2.y)/Math.max(1,tDist)*spec.speed*slowMul*dt*.7;
+        var ac = Math.floor((awayX-GX)/CELL), ar = Math.floor((awayY-GY)/CELL);
+        if (!buildingAt(ac,ar) && !terrainAt(ac,ar) &&
+            awayX>GX-30 && awayX<GX+COLS*CELL+30 && awayY>GY+8 && awayY<GY+ROWS*CELL-8){
+          u.x = awayX; u.y = awayY; u.walk += dt*spec.speed*0.16;
+        }
+        if (u.atkCd > 0) return;
+      }
       if (u.type==="sniper") chargedFire(tEnt2.x, tEnt2.y-26, {targetUnit:target,targetHero:targetHero}, spec.dmg*soldierMul, .35);
       else if (u.type==="pulse") chargedFire(tEnt2.x, tEnt2.y-24, {targetUnit:target,targetHero:targetHero}, spec.dmg*soldierMul, .3);
       else if (u.atkCd <= 0){ u.atkCd = spec.atk; u.recoil = 1; fire(u, tEnt2.x, tEnt2.y-26, {targetUnit:target,targetHero:targetHero}, spec.dmg*soldierMul); }
       return;
+    }
+    if (u.type==="pulse"){
+      // 法師跟隨騎士後方保持距離範圍緩速
+      var lead = null, leadD = 1e9;
+      state.units.forEach(function(a){
+        if (a.side===u.side && a.type==="armor" && !a.dead){
+          var dd = Math.hypot(a.x-u.x,a.y-u.y);
+          if (dd<leadD){ leadD=dd; lead=a; }
+        }
+      });
+      if (lead){
+        var fx = lead.x - dir*78, fy = lead.y;
+        var fd = Math.hypot(fx-u.x, fy-u.y);
+        if (fd > 26){
+          var step = Math.min(fd, spec.speed*slowMul*dt);
+          var nx2 = u.x+(fx-u.x)/fd*step, ny2 = u.y+(fy-u.y)/fd*step;
+          var fc = Math.floor((nx2-GX)/CELL), fr = Math.floor((ny2-GY)/CELL);
+          if (!buildingAt(fc,fr) && !terrainAt(fc,fr)){ u.x=nx2; u.y=ny2; u.walk+=dt*spec.speed*0.16; return; }
+        } else return;  // 已在騎士後方就定位，等待敵人進緩速範圍
+      }
     }
     u.chargeT = 0;
     // 2) 射程內敵建築：近戰只打塔（繞開牆），弓箭手牆塔都拆，法師只打塔（減速對牆無效）
     var bTarget = null; bestD = 1e9;
     state.buildings.forEach(function(b){
       if (b.side===u.side || b.dead) return;
-      if (b.type==="wall" && u.type!=="sniper") return;
+      if (b.type==="wall" && u.type!=="sniper" && u.type!=="armor") return;  // 騎士拆牆開路
       var d = Math.hypot(b.x-u.x, b.y-u.y);
       if (d <= spec.range + 24 && d < bestD){ bestD = d; bTarget = b; }
     });
     if (bTarget){
+      var wallBonus = (u.type==="armor" && bTarget.type==="wall") ? 1.9 : 1;  // 騎士優先拆牆開路
       if (u.type==="sniper") chargedFire(bTarget.x, bTarget.y-16, {targetBuilding:bTarget}, spec.dmg*soldierMul*buildingMul, .35);
       else if (u.type==="pulse") chargedFire(bTarget.x, bTarget.y-16, {targetBuilding:bTarget}, spec.dmg*soldierMul*buildingMul, .3);
-      else if (u.atkCd <= 0){ u.atkCd = spec.atk; u.recoil = 1; fire(u, bTarget.x, bTarget.y-16, {targetBuilding:bTarget}, spec.dmg*soldierMul*buildingMul); }
+      else if (u.atkCd <= 0){ u.atkCd = spec.atk; u.recoil = 1; fire(u, bTarget.x, bTarget.y-16, {targetBuilding:bTarget}, spec.dmg*soldierMul*buildingMul*wallBonus); }
       return;
     }
     // 3) 已抵基地前且在射程內：打基地
@@ -2957,7 +3545,16 @@ function update(dt){
         if (state.flashes.length>40) state.flashes.splice(0,state.flashes.length-40); }
       burst(sh.x1, sh.y1, sh.pulse ? (sh.side===0?"#9fdcff":"#7be495") : "#ffd97a", sh.big?5:3, 110);
       if (sh.pulse && (sh.targetUnit || sh.targetHero)) applyPulseBlast(sh);  // 建築不減速
-      if (sh.targetUnit){ if (!sh.targetUnit.dead) damageUnit(sh.targetUnit, sh.dmg, sh.side); }
+      if (sh.targetUnit){ if (!sh.targetUnit.dead){
+        var cmul = counterMul(sh.kind, sh.targetUnit.type);
+        var cover = 1;
+        if (sh.kind==="sniper" || sh.kind==="pulse" || sh.source==="tower"){
+          var tc2 = terrainAt(Math.floor((sh.targetUnit.x-GX)/CELL),
+                              Math.floor((sh.targetUnit.y-GY)/CELL));
+          if (tc2 && tc2.kind==="forest") cover = 0.75;   // 森林掩護：遠程傷害 -25%
+        }
+        damageUnit(sh.targetUnit, sh.dmg*cmul*cover, sh.side, cmul);
+      } }
       else if (sh.targetHero){ if (!sh.targetHero.dead) damageHero(sh.targetHero, sh.dmg, sh.side); }
       else if (sh.targetBuilding){ if (!sh.targetBuilding.dead) damageBuilding(sh.targetBuilding, sh.dmg, sh.side); }
       else if (sh.targetCore){ damageBase(1-sh.side, sh.dmg, sh.side, sh.source); }
@@ -2988,6 +3585,7 @@ function fireFrom(sx, sy, tx, ty, opts){
     source:opts.source||"soldier" });
 }
 function fire(u, tx, ty, target, dmg){
+  u.revealT = 2.5;   // 攻擊後短暫顯形（迷霧）
   var dir = (tx >= u.x) ? 1 : -1;
   var sx = u.x + dir*(u.type==="sniper"?40:u.type==="pulse"?20:18),
       sy = u.y - (u.type==="armor"?54:u.type==="pulse"?42:34);
@@ -3081,7 +3679,7 @@ function endGame(winner, reason, kind){
       ? (kind==="time" ? "⚜ 勝利！4:00 城堡水晶血量領先" : kind==="sudden" ? "⚜ 勝利！突然死亡先傷亡靈祭壇" : "⚜ 勝利！亡靈祭壇攻破")
       : (kind==="time" ? "☠ 敗北，4:00 城堡水晶血量落後" : kind==="sudden" ? "☠ 敗北，突然死亡城堡水晶先受傷" : "☠ 敗北，城堡水晶被攻破");
     title.className = winner===0 ? "win-cyan" : "win-mag";
-    sub.textContent = winner===0 ? "再來一局，挑戰更高難度？" : "調整迷宮與派兵節奏，再戰一次！";
+    sub.textContent = winner===0 ? "再來一局，挑戰更高難度？" : "看敵方陣容出克制兵（剋 1.6×），別單刷一種；派盜賊偵查迷霧，再戰一次！";
   } else {
     title.textContent = sideName(winner) + " 獲勝！";
     title.className = winner===0 ? "win-cyan" : "win-mag";
@@ -3103,13 +3701,22 @@ var canvas = document.getElementById("arena"), ctx = canvas.getContext("2d");
 var stars = [];
 for (var si=0; si<90; si++) stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.3+.4, p:Math.random()*6.28});
 
+var arenaView = { scale:1, ox:0, oy:0, dpr:1 };
 function fitCanvas(){
   var rect = canvas.getBoundingClientRect();
   var dpr = Math.min(2, window.devicePixelRatio||1);
-  canvas.width = Math.round(rect.width*dpr);
-  canvas.height = Math.round(rect.width*(H/W)*dpr);
+  canvas.width = Math.max(1, Math.round(rect.width*dpr));
+  canvas.height = Math.max(1, Math.round(rect.height*dpr));
+  var dock = document.querySelector(".controls");
+  var dockH = dock ? dock.getBoundingClientRect().height : 0;
+  var availH = Math.max(120, rect.height - dockH);       // 底部卡牌列保留區，戰場不被遮
+  var scale = Math.min(rect.width/W, availH/H);          // 完整 20x8 戰場 contain，不裁切
+  arenaView = { scale:scale, dpr:dpr,
+    ox:(rect.width - W*scale)/2,
+    oy:Math.max(0,(availH - H*scale)/2) };
 }
 window.addEventListener("resize", function(){
+  checkRotatePause();
   fitCanvas();
   if (dragState && dragState.active) refreshCardDrag();   // 旋轉／縮放後預覽卡重新 clamp 在 viewport 內
   if (state) syncHud(true);                               // 卡片冷卻文字依新寬度切換長／短版
@@ -3146,10 +3753,12 @@ function previewPaths(){
     }
     var buildingPreview = buildMode[side]==="wall" || buildMode[side]==="tower" ||
       (dragState && dragState.active && dragState.side===side && dragState.kind==="build");
+    var previewType = (dragState && dragState.active && dragState.side===side && dragState.kind==="unit")
+      ? dragState.key : (selectedUnit[side] || "armor");
     out[side] = {
-      gate:gate,
-      path:gatePath(side, gate, extra.length?extra:null, removed),
-      foePaths: buildingPreview ? [0,1,2].map(function(g){ return gatePath(1-side, g, extra.length?extra:null, removed); }) : null
+      gate:gate, type:previewType,
+      path:unitGatePath(side, previewType, gate, extra.length?extra:null, removed, side),
+      foePaths: buildingPreview ? [0,1,2].map(function(g){ return gatePath(1-side, g, extra.length?extra:null, removed, side); }) : null
     };
   });
   return out;
@@ -3190,8 +3799,13 @@ function drawPathLine(path, side, gate, color, alpha, dashed){
 
 function draw(){
   if (!state) return;
-  var sx = canvas.width/W, sy = canvas.height/H;
-  ctx.setTransform(sx,0,0,sy,0,0);
+  /* 全螢幕背景（戰場 contain 之外的留白也填滿） */
+  ctx.setTransform(1,0,0,1,0,0);
+  var bgGrad = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+  bgGrad.addColorStop(0,"#1d2c1e"); bgGrad.addColorStop(.52,"#141a12"); bgGrad.addColorStop(1,"#1d1626");
+  ctx.fillStyle = bgGrad; ctx.fillRect(0,0,canvas.width,canvas.height);
+  var vs = arenaView.dpr*arenaView.scale;
+  ctx.setTransform(vs,0,0,vs,arenaView.dpr*arenaView.ox,arenaView.dpr*arenaView.oy);
   if (state.shake>0 && shakeOn && !REDUCED_MOTION) ctx.translate((Math.random()-.5)*state.shake,(Math.random()-.5)*state.shake);
   var t = performance.now()/1000;
 
@@ -3242,36 +3856,26 @@ function draw(){
     }
     ctx.globalAlpha=1;
   }
-  /* 領地標籤 */
-  ctx.font = "900 14px 'Noto Serif TC','Noto Sans TC',sans-serif"; ctx.textAlign = "center";
-  ctx.lineWidth=4; ctx.strokeStyle="rgba(8,14,10,.85)"; ctx.lineJoin="round";
-  ctx.fillStyle = "#bfe0ff";
-  ctx.strokeText("⚜ 人類王國領地 · 建造區", GX+4*CELL, GY-16);
-  ctx.fillText("⚜ 人類王國領地 · 建造區", GX+4*CELL, GY-16);
-  ctx.fillStyle = "#dcc8ff";
-  var rightLabel = mode==="ai" ? "☠ 亡靈領地 · 電腦建造區" : "☠ 亡靈領地 · 玩家 2 建造區";
-  ctx.strokeText(rightLabel, GX+12*CELL, GY-16);
-  ctx.fillText(rightLabel, GX+12*CELL, GY-16);
 
   /* 棋盤：左草地石板／右枯萎裂地（種子固定裝飾，不閃爍） */
   for (var col=0; col<COLS; col++) for (var row=0; row<ROWS; row++){
     var x = GX+col*CELL, y = GY+row*CELL;
     var noBuild = col===0 || col===COLS-1;
     var seed = (col*37+row*61)%13;
-    if (col<8){
+    if (col<COLS/2){
       ctx.fillStyle = noBuild ? "#4c5a48" : ((col+row)%2 ? "#55794a" : "#4c6e42");
     } else {
       ctx.fillStyle = noBuild ? "#453a4e" : ((col+row)%2 ? "#57455e" : "#4d3d55");
     }
     ctx.fillRect(x,y,CELL,CELL);
     /* 石板面：內縮石磚 + 上緣高光 */
-    ctx.fillStyle = col<8 ? "rgba(214,205,175,.20)" : "rgba(150,140,140,.16)";
+    ctx.fillStyle = col<COLS/2 ? "rgba(214,205,175,.20)" : "rgba(150,140,140,.16)";
     ctx.fillRect(x+5,y+7,CELL-10,CELL-14);
     ctx.fillStyle = "rgba(255,255,240,.16)"; ctx.fillRect(x+5,y+7,CELL-10,2.5);
     ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(x+5,y+CELL-10,CELL-10,3);
-    ctx.strokeStyle = col<8 ? "rgba(30,50,26,.55)" : "rgba(22,14,30,.6)"; ctx.lineWidth=1.4;
+    ctx.strokeStyle = col<COLS/2 ? "rgba(30,50,26,.55)" : "rgba(22,14,30,.6)"; ctx.lineWidth=1.4;
     ctx.strokeRect(x+5.5,y+7.5,CELL-11,CELL-15);
-    if (col<8){
+    if (col<COLS/2){
       /* 草叢 */
       ctx.strokeStyle="rgba(140,210,110,.75)"; ctx.lineWidth=1.6; ctx.lineCap="round";
       var gx0=x+9+seed*3, gy0=y+CELL-8;
@@ -3279,20 +3883,20 @@ function draw(){
       ctx.moveTo(gx0,gy0); ctx.lineTo(gx0-3,gy0-8);
       ctx.moveTo(gx0+4,gy0); ctx.lineTo(gx0+4,gy0-10);
       ctx.moveTo(gx0+8,gy0); ctx.lineTo(gx0+11,gy0-7); ctx.stroke();
-      if (seed%5===0){ ctx.fillStyle="#ffe9a8"; ctx.beginPath(); ctx.arc(x+38,y+13,2,0,6.283); ctx.fill(); }
+      if (seed%5===0){ ctx.fillStyle="#ffe9a8"; ctx.beginPath(); ctx.arc(x+32,y+11,2,0,6.283); ctx.fill(); }
     } else {
       /* 枯地裂紋 + 碎骨 */
       ctx.strokeStyle="rgba(20,12,26,.65)"; ctx.lineWidth=1.5; ctx.lineCap="round";
       ctx.beginPath();
-      ctx.moveTo(x+10+seed*2,y+12); ctx.lineTo(x+20+seed,y+26); ctx.lineTo(x+14+seed*2,y+40);
-      ctx.moveTo(x+20+seed,y+26); ctx.lineTo(x+34,y+32); ctx.stroke();
+      ctx.moveTo(x+8+seed,y+10); ctx.lineTo(x+17+seed,y+21); ctx.lineTo(x+12+seed,y+33);
+      ctx.moveTo(x+17+seed,y+21); ctx.lineTo(x+28,y+27); ctx.stroke();
       if (seed%4===0){
         ctx.strokeStyle="rgba(232,228,216,.8)"; ctx.lineWidth=2.4;
-        ctx.beginPath(); ctx.moveTo(x+34,y+14); ctx.lineTo(x+44,y+20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x+27,y+12); ctx.lineTo(x+35,y+17); ctx.stroke();
         ctx.fillStyle="rgba(232,228,216,.85)";
-        ctx.beginPath(); ctx.arc(x+34,y+14,2.6,0,6.283); ctx.arc(x+44,y+20,2.6,0,6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(x+27,y+12,2.4,0,6.283); ctx.arc(x+35,y+17,2.4,0,6.283); ctx.fill();
       }
-      if (seed%6===0){ ctx.fillStyle="rgba(87,227,137,.35)"; ctx.beginPath(); ctx.arc(x+14,y+42,3,0,6.283); ctx.fill(); }
+      if (seed%6===0){ ctx.fillStyle="rgba(87,227,137,.35)"; ctx.beginPath(); ctx.arc(x+12,y+34,3,0,6.283); ctx.fill(); }
     }
     if (noBuild){
       ctx.fillStyle="rgba(10,12,10,.30)"; ctx.fillRect(x,y,CELL,CELL);
@@ -3303,13 +3907,14 @@ function draw(){
       ctx.stroke();
     }
   }
+  drawTerrain(t);
   /* 格線：石縫深線 + 微光邊（可建格清楚） */
   for (var gx=0; gx<=COLS; gx++){
-    ctx.strokeStyle = gx===8 ? "rgba(255,217,122,.9)" : "rgba(16,22,14,.5)";
-    ctx.lineWidth = gx===8 ? 2.6 : 1.4;
+    ctx.strokeStyle = gx===COLS/2 ? "rgba(255,217,122,.9)" : "rgba(16,22,14,.5)";
+    ctx.lineWidth = gx===COLS/2 ? 2.6 : 1.4;
     ctx.beginPath(); ctx.moveTo(GX+gx*CELL,GY); ctx.lineTo(GX+gx*CELL,GY+ROWS*CELL); ctx.stroke();
-    if (gx!==8){
-      ctx.strokeStyle = gx<8 ? "rgba(190,230,170,.20)" : "rgba(210,180,255,.18)"; ctx.lineWidth=1;
+    if (gx!==COLS/2){
+      ctx.strokeStyle = gx<COLS/2 ? "rgba(190,230,170,.20)" : "rgba(210,180,255,.18)"; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(GX+gx*CELL+1,GY); ctx.lineTo(GX+gx*CELL+1,GY+ROWS*CELL); ctx.stroke();
     }
   }
@@ -3321,8 +3926,8 @@ function draw(){
     /* 三條泥土行軍路（暗色底紋，不遮路徑預覽） */
     [0,1,2].forEach(function(g){
       var y=gateY(g);
-      ctx.fillStyle="rgba(120,92,58,.20)"; ctx.fillRect(GX,y-13,8*CELL,26);
-      ctx.fillStyle="rgba(70,54,80,.28)"; ctx.fillRect(GX+8*CELL,y-13,8*CELL,26);
+      ctx.fillStyle="rgba(120,92,58,.20)"; ctx.fillRect(GX,y-13,(COLS/2)*CELL,26);
+      ctx.fillStyle="rgba(70,54,80,.28)"; ctx.fillRect(GX+(COLS/2)*CELL,y-13,(COLS/2)*CELL,26);
     });
     /* 中線：金色符文結界 */
     ctx.save();
@@ -3330,14 +3935,14 @@ function draw(){
     ctx.strokeStyle="#ffd97a"; ctx.lineWidth=3.4; ctx.lineCap="round";
     if (shadowBlurOn()){ ctx.shadowColor="#ffb347"; ctx.shadowBlur=12; }
     ctx.setLineDash([13,9]); ctx.lineDashOffset=-t*26;
-    ctx.beginPath(); ctx.moveTo(GX+8*CELL,GY); ctx.lineTo(GX+8*CELL,GY+ROWS*CELL); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(GX+(COLS/2)*CELL,GY); ctx.lineTo(GX+(COLS/2)*CELL,GY+ROWS*CELL); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle="#ffe9a8"; ctx.font="900 12px 'Noto Serif TC',serif"; ctx.textAlign="center";
-    for (var rn=0;rn<ROWS;rn++) ctx.fillText("◆", GX+8*CELL, GY+rn*CELL+CELL/2+4);
+    for (var rn=0;rn<ROWS;rn++) ctx.fillText("◆", GX+(COLS/2)*CELL, GY+rn*CELL+CELL/2+4);
     ctx.restore();
   } else {
     ctx.strokeStyle="rgba(255,217,122,.8)"; ctx.lineWidth=2.5; ctx.setLineDash([9,7]);
-    ctx.beginPath(); ctx.moveTo(GX+8*CELL,GY); ctx.lineTo(GX+8*CELL,GY+ROWS*CELL); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(GX+(COLS/2)*CELL,GY); ctx.lineTo(GX+(COLS/2)*CELL,GY+ROWS*CELL); ctx.stroke(); ctx.setLineDash([]);
   }
   ctx.strokeStyle="rgba(214,178,106,.75)"; ctx.lineWidth=2.2;
   ctx.strokeRect(GX,GY,COLS*CELL,ROWS*CELL);
@@ -3355,12 +3960,19 @@ function draw(){
     if (pv[side].foePaths) pv[side].foePaths.forEach(function(fp,g){
       drawPathLine(fp, 1-side, g, COLORS[1-side].main, .32, true);
     });
-    drawPathLine(pv[side].path, side, pv[side].gate, COLORS[side].main, .92, true);
+    drawPathLine(pv[side].path, side, pv[side].gate, ROUTE_COLOR[pv[side].type]||COLORS[side].main, .92, true);
   });
 
   drawCracks();
   drawCore(0,t); drawCore(1,t);
-  state.buildings.forEach(function(b){ drawBuilding(b,t); });
+  state.buildings.forEach(function(b){
+    if (b.side===1 && fogActive() && !entityVisibleTo(0,b)){
+      if (!b.seenByPlayer) return;
+      ctx.save(); ctx.globalAlpha=.42; drawBuilding(b,t); ctx.restore();  // 最後已知位置幽靈
+      return;
+    }
+    drawBuilding(b,t);
+  });
   drawPortals(t);
   drawSelection(t);
   drawDragTarget(t);
@@ -3368,16 +3980,26 @@ function draw(){
   drawPillars();
   drawFuseWarnings(t);
 
-  state.heroes.forEach(function(h){ if (h.dead) drawRespawn(h,t); });
-  var sorted = state.units.slice().sort(function(a,b){ return a.y-b.y; });
-  var drawables = sorted.map(function(u){ return {y:u.y, fn:function(){ drawUnit(u,t); }}; });
-  state.heroes.forEach(function(h){ if (!h.dead) drawables.push({y:h.y, fn:function(){ drawHero(h,t); }}); });
+  state.heroes.forEach(function(h){
+    if (h.dead && !(h.side===1 && fogActive())) drawRespawn(h,t); });
+  var sorted = state.units.slice()
+    .filter(function(u){ return u.side===0 || !fogActive() || entityVisibleTo(0,u); })
+    .sort(function(a,b){ return a.y-b.y; });
+  var drawables = sorted.map(function(u){ return {y:u.y, fn:function(){
+    ctx.save(); ctx.translate(u.x,u.y); ctx.scale(.84,.84); ctx.translate(-u.x,-u.y);
+    drawUnit(u,t); ctx.restore(); }}; });
+  state.heroes.forEach(function(h){
+    if (!h.dead && (h.side===0 || !fogActive() || entityVisibleTo(0,h)))
+      drawables.push({y:h.y, fn:function(){
+        ctx.save(); ctx.translate(h.x,h.y); ctx.scale(.88,.88); ctx.translate(-h.x,-h.y);
+        drawHero(h,t); ctx.restore(); }}); });
   drawables.sort(function(a,b){ return a.y-b.y; }).forEach(function(d){ d.fn(); });
   drawAimBeams(t);
   drawBeams();
   drawFlashes();
   state.rings.forEach(function(r){
     if (r.t < 0) return;
+    if (fogActive() && r.side===1 && !visibleTo(0,r.x,r.y)) return;
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1-r.t)*.92;
     ctx.strokeStyle = COLORS[r.side].main; ctx.lineWidth = r.width || 5;
@@ -3400,6 +4022,7 @@ function draw(){
   state.shots.forEach(function(sh){
     var arcH = (sh.kind==="sniper" || sh.source==="tower") ? 14 : 5;
     var x = sh.x0+(sh.x1-sh.x0)*sh.t, y = sh.y0+(sh.y1-sh.y0)*sh.t - Math.sin(sh.t*Math.PI)*arcH;
+    if (fogActive() && !visibleTo(0,x,y)) return;
     var ang = Math.atan2((sh.y1-sh.y0)-Math.cos(sh.t*Math.PI)*arcH*3.14, sh.x1-sh.x0);
     ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.lineCap="round";
     if (sh.pulse){
@@ -3446,6 +4069,7 @@ function draw(){
   });
 
   state.particles.forEach(function(p){
+    if (fogActive() && !visibleTo(0,p.x,p.y)) return;
     var a = Math.max(0, 1 - p.t/p.life);
     ctx.globalAlpha = p.kind==="smoke" ? a*.5 : a;
     ctx.fillStyle = p.color; ctx.strokeStyle = p.color;
@@ -3469,8 +4093,16 @@ function draw(){
     }
   });
   ctx.globalAlpha = 1;
+  drawFog(t);
+  /* 迷霧之上重繪路徑預覽與選取，確保清楚 */
+  [0,1].forEach(function(side){
+    if (!pv[side]) return;
+    drawPathLine(pv[side].path, side, pv[side].gate, ROUTE_COLOR[pv[side].type]||COLORS[side].main, .92, true);
+  });
+  drawSelection(t); drawDragTarget(t);
   drawHpBars();
   state.floaters.forEach(function(f){
+    if (fogActive() && !visibleTo(0,f.x,f.y)) return;
     ctx.globalAlpha = 1 - f.t/1.1; ctx.fillStyle = f.color;
     ctx.font = "900 15px 'Noto Sans TC',sans-serif"; ctx.textAlign="center";
     ctx.lineWidth=4; ctx.strokeStyle="rgba(14,10,6,.92)"; ctx.lineJoin="round";
@@ -3516,9 +4148,118 @@ function draw(){
   }
 }
 
+function drawTerrain(t){
+  if (!state.terrain) return;
+  state.terrain.forEach(function(tc){
+    var x = GX+tc.col*CELL, y = GY+tc.row*CELL, cx = x+CELL/2, cy = y+CELL/2;
+    var seed = (tc.col*31+tc.row*17)%7;
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    ctx.beginPath(); ctx.ellipse(cx, y+CELL-6, 17, 5, 0, 0, 6.283); ctx.fill();
+    if (tc.kind==="rock"){
+      ctx.fillStyle = tc.col<COLS/2 ? "#6d7a72" : "#5d5468";
+      ctx.strokeStyle = "rgba(20,24,20,.7)"; ctx.lineWidth=1.6; ctx.lineJoin="round";
+      ctx.beginPath();
+      ctx.moveTo(x+6,y+CELL-7); ctx.lineTo(x+11+seed,y+16); ctx.lineTo(cx-2,y+7);
+      ctx.lineTo(x+CELL-10,y+15+seed); ctx.lineTo(x+CELL-5,y+CELL-7); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,240,.28)";
+      ctx.beginPath(); ctx.moveTo(cx-2,y+7); ctx.lineTo(x+CELL-10,y+15+seed);
+      ctx.lineTo(cx+3,y+22); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle="rgba(20,24,20,.5)";
+      ctx.beginPath(); ctx.moveTo(x+14,y+CELL-9); ctx.lineTo(cx,y+20); ctx.stroke();
+    } else {
+      var leaf = tc.col<COLS/2 ? "#2e6b34" : "#3d5a3a";
+      var leafHi = tc.col<COLS/2 ? "#57a047" : "#57c96b";
+      ctx.fillStyle = "#4a3421"; ctx.fillRect(cx-2.5, cy+6, 5, 13);
+      [[cx,cy-9,13],[cx-10,cy+1,9.5],[cx+10,cy+1,9.5]].forEach(function(c){
+        ctx.fillStyle = leaf;
+        ctx.beginPath(); ctx.arc(c[0],c[1],c[2],0,6.283); ctx.fill();
+        ctx.fillStyle = leafHi; ctx.globalAlpha=.55;
+        ctx.beginPath(); ctx.arc(c[0]-3,c[1]-4,c[2]*.55,0,6.283); ctx.fill();
+        ctx.globalAlpha=1;
+      });
+      if (tc.col>=COLS/2){ ctx.fillStyle="rgba(157,255,176,.8)";
+        ctx.beginPath(); ctx.arc(cx+6,cy-12,1.8,0,6.283); ctx.fill(); }
+    }
+    ctx.restore();
+  });
+}
+var fogCanvas = null;
+function drawFog(t){
+  if (!fogActive() || state.phase==="ended") return;
+  if (!fogCanvas){ fogCanvas = document.createElement("canvas"); fogCanvas.width=W; fogCanvas.height=H; }
+  var f = fogCanvas.getContext("2d");
+  f.setTransform(1,0,0,1,0,0);
+  f.globalCompositeOperation = "source-over";
+  f.clearRect(0,0,W,H);
+  var grad = f.createLinearGradient(W/2-30,0,W,0);
+  grad.addColorStop(0,"rgba(24,20,44,0)");
+  grad.addColorStop(.14,"rgba(24,20,44,.62)");
+  grad.addColorStop(1,"rgba(16,12,36,.8)");
+  f.fillStyle = grad; f.fillRect(W/2-30,0,W/2+30,H);
+  /* 視野挖洞：己方單位/英雄/塔（盜賊最大） */
+  f.globalCompositeOperation = "destination-out";
+  function hole(x,y,r){
+    var g = f.createRadialGradient(x,y,r*.35,x,y,r);
+    g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(1,"rgba(0,0,0,0)");
+    f.fillStyle=g; f.beginPath(); f.arc(x,y,r,0,6.283); f.fill();
+  }
+  state.units.forEach(function(u){ if (!u.dead && u.side===0) hole(u.x,u.y,VISION[u.type]||120); });
+  var h = state.heroes[0];
+  if (h && !h.dead) hole(h.x,h.y,VISION.hero);
+  state.buildings.forEach(function(b){
+    if (b.side===0 && b.type==="tower" && !b.dead) hole(b.x,b.y,VISION.tower); });
+  f.globalCompositeOperation = "source-over";
+  ctx.save(); ctx.drawImage(fogCanvas,0,0,W,H); ctx.restore();
+  /* 迷霧邊緣提示 */
+  ctx.save();
+  ctx.globalAlpha = .5+.25*Math.sin(t*2.2);
+  ctx.strokeStyle = "#9d8cff"; ctx.lineWidth=2; ctx.setLineDash([7,7]);
+  ctx.beginPath(); ctx.moveTo(W/2+4,GY); ctx.lineTo(W/2+4,GY+ROWS*CELL); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha=.92;
+  ctx.font="900 12px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
+  ctx.lineWidth=3.5; ctx.strokeStyle="rgba(10,8,24,.9)";
+  ctx.strokeText("🌫 迷霧：派盜賊偵查", W/2+12, GY+16);
+  ctx.fillStyle="#d9d0ff"; ctx.fillText("🌫 迷霧：派盜賊偵查", W/2+12, GY+16);
+  ctx.restore();
+}
+function drawMinimap(){
+  var mm = document.getElementById("minimap");
+  if (!mm || mode!=="ai" || !state) return;
+  var g = mm.getContext("2d"), mw = mm.width, mh = mm.height;
+  g.clearRect(0,0,mw,mh);
+  g.fillStyle="#3d5a38"; g.fillRect(0,0,mw/2,mh);
+  g.fillStyle= fogActive() ? "#241c38" : "#4d3d55"; g.fillRect(mw/2,0,mw/2,mh);
+  function mx(x){ return x/W*mw; } function my(y){ return y/H*mh; }
+  if (state.terrain) state.terrain.forEach(function(tc){
+    g.fillStyle = tc.kind==="rock" ? "#8a948c" : "#2e7b3a";
+    g.fillRect(mx(GX+tc.col*CELL), my(GY+tc.row*CELL), mw/COLS-1, mh/ROWS-1);
+  });
+  state.buildings.forEach(function(b){
+    if (b.side===1 && fogActive() && !entityVisibleTo(0,b) && !b.seenByPlayer) return;
+    g.fillStyle = b.side===0 ? "#6db7ff" : "#c39aff";
+    g.fillRect(mx(b.x)-2.5, my(b.y)-2.5, 5, 5);
+  });
+  state.units.forEach(function(u){
+    if (u.dead) return;
+    if (u.side===1 && fogActive() && !entityVisibleTo(0,u)) return;
+    g.fillStyle = u.side===0 ? "#bfe0ff" : "#ff9db0";
+    g.beginPath(); g.arc(mx(u.x),my(u.y),2.2,0,6.283); g.fill();
+  });
+  state.heroes.forEach(function(h){
+    if (h.dead) return;
+    if (h.side===1 && fogActive() && !entityVisibleTo(0,h)) return;
+    g.fillStyle = h.side===0 ? "#ffd97a" : "#9dffb0";
+    g.beginPath(); g.arc(mx(h.x),my(h.y),3.4,0,6.283); g.fill();
+  });
+  g.fillStyle="#ffd97a"; g.fillRect(mx(CORE_X[0])-2,my(CORE_Y)-5,4,10);
+  g.fillStyle="#9dffb0"; g.fillRect(mx(CORE_X[1])-2,my(CORE_Y)-5,4,10);
+}
 function drawCracks(){
   if (fxOff()) return;
   state.cracks.forEach(function(c){
+    if (fogActive() && c.side===1 && c.lines[0] && !visibleTo(0,c.lines[0][0].x,c.lines[0][0].y)) return;
     var a = Math.max(0, 1 - c.t/c.life);
     ctx.save(); ctx.lineCap = "round";
     c.lines.forEach(function(pts){
@@ -3552,6 +4293,7 @@ function drawGhosts(){
 function drawPillars(){
   if (fxOff()) return;
   state.pillars.forEach(function(pl){
+    if (fogActive() && pl.side===1 && !visibleTo(0,pl.x,pl.y)) return;
     var k = pl.t/pl.life, a = Math.sin(Math.min(1,k)*Math.PI)*.55;
     var grad = ctx.createLinearGradient(0,pl.y-190,0,pl.y);
     grad.addColorStop(0, COLORS[pl.side].glow+"0)");
@@ -3566,6 +4308,7 @@ function drawPillars(){
 function drawFuseWarnings(t){
   state.units.forEach(function(u){
     if (u.type!=="bomber" || u.fuseT<0 || u.dead) return;
+    if (u.side===1 && fogActive() && !entityVisibleTo(0,u)) return;
     var R = UNITS.bomber.blastRadius;
     // 閃爍相位以引信已燃時間計算：點燃瞬間必為亮相位，之後每 0.1 秒明暗切換（0.6 秒共 6 相位）
     var elapsed = Math.max(0, UNITS.bomber.fuse - u.fuseT);
@@ -3666,6 +4409,7 @@ function drawSlowMark(x, y, t, side){
 }
 function drawHpBars(){
   state.buildings.forEach(function(b){
+    if (b.side===1 && fogActive() && !entityVisibleTo(0,b)) return;
     if (b.hp >= b.maxHp) return;
     var w = 46, topY = b.y - (b.type==="tower" ? (b.side===0?58:52) : 36);
     ctx.fillStyle = "rgba(6,12,22,.85)"; ctx.fillRect(b.x-w/2-1, topY-1, w+2, 8);
@@ -3674,7 +4418,8 @@ function drawHpBars(){
   });
   state.units.forEach(function(u){
     if (u.dead) return;
-    var topY = u.y - (u.type==="armor"?88:u.type==="sniper"?72:u.type==="pulse"?82:u.type==="bomber"?70:68);
+    if (u.side===1 && fogActive() && !entityVisibleTo(0,u)) return;
+    var topY = u.y - (u.type==="armor"?76:u.type==="sniper"?62:u.type==="pulse"?70:u.type==="bomber"?60:58);
     if (u.slowT>0) drawSlowMark(u.x, u.y-30, performance.now()/1000, 1-u.side);
     if (u.hp >= u.maxHp) return;
     var w = u.type==="armor"?42:32;
@@ -3684,6 +4429,7 @@ function drawHpBars(){
   });
   state.heroes.forEach(function(h){
     if (h.dead) return;
+    if (h.side===1 && fogActive() && !entityVisibleTo(0,h)) return;
     var c = COLORS[h.side];
     if (h.slowT>0) drawSlowMark(h.x, h.y-52, performance.now()/1000, 1-h.side);
     ctx.save(); ctx.textAlign = "center";
@@ -5024,7 +5770,7 @@ function syncHud(force){
       sb.firstChild.textContent = hero.dead ? "復活中" : hero.skillCd>0 ? skillName(i)+" "+Math.ceil(hero.skillCd) : skillName(i);
     });
     gateBtns[i].forEach(function(b, gi){
-      var p = gatePath(i, gi, null, null);
+      var p = gatePath(i, gi, null, null, i);
       b.setAttribute("aria-pressed", String(selectedGate[i]===gi));
       b.disabled = !humanSide;
       b.querySelector(".ltower").textContent = "路徑 " + (p ? p.length-1 : "—") + " / 上限 " + Math.floor(ORIG_PATH_LEN[gi]*MAX_PATH_RATIO);
@@ -5115,7 +5861,7 @@ function syncHud(force){
       b.querySelector(".cd").style.height = (S.cds[k]/u.cd*100)+"%";
       var afford = S.energy >= u.cost;
       if (u.maxAlive) b.querySelector(".udesc").textContent =
-        unitDesc(i,k)+" "+aliveCount(i,k)+"/"+u.maxAlive;
+        HABIT_TEXT[k]+" "+aliveCount(i,k)+"/"+u.maxAlive;
       b.classList.toggle("cant-afford", !afford ||
         (u.maxAlive && aliveCount(i,k) >= u.maxAlive));
       b.classList.toggle("selected", selectedUnit[i]===k);
@@ -5148,8 +5894,8 @@ function syncHud(force){
     : state.overloadTier===1 ? "號角一階 · 距二階 " + fmtTime(Math.max(0, TIER2_AT - state.t))
     : "距號角一階 " + fmtTime(Math.max(0, OVERLOAD_AT - state.t)) + "（2:30）";
   // 建造模式鎖定戰場捲動，讓拖曳預覽跟隨不與捲動衝突；派兵模式可滑動看戰場
-  canvas.style.touchAction = (buildMode[0]!=="deploy" || (mode==="2p" && buildMode[1]!=="deploy"))
-    ? "none" : "manipulation";
+  canvas.style.touchAction = "none";   // 全螢幕固定版面，觸控永不捲頁
+  drawMinimap();
   syncInspect();
   syncObjectiveHud();
 }
@@ -5373,7 +6119,7 @@ function startGame(){
   reset();
   document.getElementById("overlay-start").hidden = true;
   state.phase = "playing";
-  showBanner("🎯 戰鬥開始！目標：摧毀對方基地（左：城堡水晶／右：亡靈祭壇，800 血）· 4:00 未摧毀比基地血量", 4.2);
+  showBanner("🎯 戰鬥開始！摧毀對方基地（800 血）· 看相剋混編出兵（剋 1.6×／被剋 0.6×）"+(fogActive()?" · 派盜賊偵查迷霧":""), 4.2);
   syncHud(true);
 }
 function updatePauseBtn(){
@@ -5388,6 +6134,27 @@ function togglePause(){
 }
 
 document.getElementById("btn-start").addEventListener("click", startGame);
+document.getElementById("btn-menu").addEventListener("click", function(){ reset(); fitCanvas(); draw(); });
+function setFog(on){
+  fogOn = on;
+  document.getElementById("fog-on").setAttribute("aria-pressed", String(on));
+  document.getElementById("fog-off").setAttribute("aria-pressed", String(!on));
+  syncHud(true); draw();
+}
+document.getElementById("fog-on").addEventListener("click", function(){ setFog(true); });
+document.getElementById("fog-off").addEventListener("click", function(){ setFog(false); });
+/* 直式旋轉提示時自動暫停，轉回橫式自動繼續（不讓玩家白白被打） */
+var autoPausedByRotate = false;
+function checkRotatePause(){
+  var portrait = window.matchMedia("(orientation: portrait) and (max-width: 900px)").matches;
+  if (portrait && state && state.phase==="playing"){
+    state.phase = "paused"; autoPausedByRotate = true; updatePauseBtn(); syncHud(true);
+  } else if (!portrait && autoPausedByRotate && state && state.phase==="paused"){
+    state.phase = "playing"; autoPausedByRotate = false; updatePauseBtn(); syncHud(true);
+  }
+  fitCanvas(); draw();
+}
+window.addEventListener("orientationchange", function(){ setTimeout(checkRotatePause, 60); });
 document.getElementById("btn-rematch").addEventListener("click", startGame);
 document.getElementById("btn-restart").addEventListener("click", startGame);
 document.getElementById("btn-pause").addEventListener("click", togglePause);
@@ -5422,9 +6189,8 @@ document.getElementById("btn-sound").addEventListener("click", function(){
 
 /* 點／拖戰場：派兵模式選門或點建築檢視；建造模式幽靈預覽跟隨、拖曳建牆 */
 function canvasCell(e){
-  var rect = canvas.getBoundingClientRect();
-  var gx = (e.clientX-rect.left)/rect.width*W;
-  var gy = (e.clientY-rect.top)/rect.height*H;
+  var ap = arenaPointFromClient(e.clientX, e.clientY);
+  var gx = ap.x, gy = ap.y;
   return {
     x:gx, y:gy,
     col:Math.floor((gx-GX)/CELL), row:Math.floor((gy-GY)/CELL)
@@ -5434,6 +6200,7 @@ function cellInBoard(c){ return c.col>=0 && c.col<COLS && c.row>=0 && c.row<ROWS
 function inspectBuilding(side, col, row){
   var b = buildingAt(col,row);
   if (!b) return false;
+  if (fogActive() && b.side===1 && side===0 && !entityVisibleTo(0,b) && !b.seenByPlayer) return false;
   inspect = {col:col, row:row, viewer:side};
   beep(700,.05,"square",.02);
   syncHud(true); draw();
@@ -5647,8 +6414,11 @@ function setGameMode(m){
   document.getElementById("who-right").textContent = m==="ai" ? "☠ 亡靈軍團 · 電腦" : "☠ 亡靈軍團 · 玩家 2";
   document.getElementById("touch-1").hidden = m==="ai";
   document.body.classList.toggle("mode-2p", m==="2p");
+  document.getElementById("fog-seg").style.opacity = m==="ai" ? "" : ".45";  // 雙人同機自動關迷霧
+  document.getElementById("fog-seg").title = m==="ai" ? "戰場迷霧" : "同裝置雙人自動關閉迷霧";
   document.getElementById("name-right").innerHTML = "☠ 亡靈軍團" + '<span class="suffix"> · 亡靈祭壇</span>';
   reset();
+  fitCanvas(); draw();
 }
 document.getElementById("mode-ai").addEventListener("click", function(){ setGameMode("ai"); });
 document.getElementById("mode-2p").addEventListener("click", function(){ setGameMode("2p"); });
