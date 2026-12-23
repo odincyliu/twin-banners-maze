@@ -975,7 +975,7 @@
           <b>🎯 勝利目標：摧毀對方基地（左：城堡水晶／右：亡靈祭壇，800 血），先攻破者勝</b>
           <span>4:00 前沒攻破比基地血量；差距 ≤40 進 15 秒突然死亡，先傷基地者勝。號角階梯 2:30／3:15／3:45 加速攻防，都有預警。</span>
         </div>
-        <p>20×8 格戰場，開局隨機生成左右對稱的岩石／森林地形，形成 2–3 條路線與瓶頸（三門保證有路、雙方公平）。雙方各有上／中／下三個城門。敵方半場有戰場迷霧：己方士兵／英雄／塔的視野可驅散，盜賊視野最大適合偵查；敵軍攻擊或接近核心時短暫顯形，AI 同樣受迷霧限制。選城門派兵，士兵會尋路穿過對方半場的迷宮攻打基地；在自己半場建造牆與塔，逼敵兵繞遠路、走進火力網。不能把路完全堵死，繞路也不能超過原路徑的 1.8 倍。起始魔力 60。僵局保險採決戰號角階梯：2:30 一階魔力回復與士兵攻擊上升、對建築 +25%（塔不放大）；3:15 二階士兵拆建築再強化、塔攻擊略降；3:45 三階建築持續受損、新建冷卻加倍；4:00 依基地血量判定。</p>
+        <p>20×8 格戰場，開局隨機生成左右對稱的岩石／森林地形，形成 2–3 條路線與瓶頸（三門保證有路、雙方公平）。雙方各有上／中／下三個城門。敵方半場有戰場迷霧：己方每個士兵／英雄／塔周圍的視野即時驅散迷霧（盜賊視野最大、英雄次之、騎士最小），走過的路線留下半透明已探索殘影，可記住地形與最後看見的建築；敵軍只在當前視野內顯示，離開視野即消失，小地圖同步。AI 同樣受迷霧限制。選城門派兵，士兵會尋路穿過對方半場的迷宮攻打基地；在自己半場建造牆與塔，逼敵兵繞遠路、走進火力網。不能把路完全堵死，繞路也不能超過原路徑的 1.8 倍。起始魔力 60。僵局保險採決戰號角階梯：2:30 一階魔力回復與士兵攻擊上升、對建築 +25%（塔不放大）；3:15 二階士兵拆建築再強化、塔攻擊略降；3:45 三階建築持續受損、新建冷卻加倍；4:00 依基地血量判定。</p>
         <div class="counter-chart" aria-label="兵種相剋圖">
           <b>⚔ 兵種相剋（剋制 1.6× · 被剋 0.6×）</b>
           <span>騎士 ➜ 剋 盜賊</span><span>盜賊 ➜ 剋 弓箭手・法師</span><span>弓箭手 ➜ 剋 法師・自爆</span>
@@ -1068,7 +1068,7 @@
       <div class="confirm-row" id="confirm-row-1"><button class="confirm-btn" id="confirm-1"></button><button class="cancel-btn" id="cancel-1" aria-label="取消選格">✕ 取消</button></div>
       <div class="units" id="units-1"></div>
       <div class="queue-row" id="queue-1" aria-label="排隊預派與建牆排隊，可點取消"></div>
-      <canvas id="minimap" width="180" height="84" aria-label="小地圖：地形、己方單位與已偵查到的敵軍"></canvas>
+      <canvas id="minimap" width="180" height="84" aria-label="小地圖：已探索殘影與當前視野、己方單位與視野內的敵軍"></canvas>
     </section>
   </div>
 
@@ -1139,16 +1139,82 @@ function counterMul(atkType, defType){
   return 1;
 }
 var ROLE_NAME = { scout:"盜賊", armor:"騎士", sniper:"弓箭手", pulse:"法師", bomber:"自爆" };
-var HABIT_TEXT = { scout:"側翼繞後", armor:"主路拆牆", sniper:"後排停射", pulse:"跟騎緩速", bomber:"直衝建築" };
+var HABIT_TEXT = { scout:"側翼偵查", armor:"主路拆牆", sniper:"後排停射", pulse:"跟騎緩速", bomber:"直衝建築" };
 var ROUTE_COLOR = { scout:"#57e389", armor:"#ffc44d", sniper:"#54e6ff", pulse:"#c39aff", bomber:"#ff8a3d" };
 var COUNTER_TEXT = {
   scout:"剋弓箭手·法師／怕騎士", armor:"剋盜賊／怕法師", sniper:"剋法師·自爆／怕盜賊",
   pulse:"剋騎士·群聚／怕盜·弓", bomber:"剋建築·群聚／怕弓箭手"
 };
-/* 戰場迷霧（單人為主；同裝置雙人自動關閉）：視野半徑，盜賊最大適合偵查 */
+/* 戰場迷霧（單人為主；同裝置雙人自動關閉）：每個士兵／英雄／塔周圍視野即時驅散，
+   盜賊最大、英雄次之、騎士最小；走過留下已探索殘影（記地形／建築，敵軍需當前視野） */
 var fogOn = true;
-var VISION = { scout:200, armor:125, sniper:155, pulse:145, bomber:115, hero:175, tower:160 };
+var VISION = { scout:215, hero:185, tower:165, sniper:155, pulse:145, bomber:125, armor:105 };
+var VISION_TEXT = { scout:"視野最大", armor:"視野最小", sniper:"視野中上", pulse:"視野中等", bomber:"視野偏小" };
 function fogActive(){ return fogOn && mode === "ai"; }
+/* 已探索格網：8px 一格，雙方各一份（AI 同樣受限）；只記「看過」，不顯示敵軍 */
+var EXP_STEP = 8, EXP_COLS = Math.ceil(W/EXP_STEP), EXP_ROWS = Math.ceil(H/EXP_STEP);
+var EXP_ENEMY_CELLS = (function(){ var n=0;
+  for (var gy=0; gy<EXP_ROWS; gy++) for (var gx=0; gx<EXP_COLS; gx++)
+    if (gx*EXP_STEP+EXP_STEP/2 > W/2) n++;
+  return n; })();
+function freshExplored(){ return [new Uint8Array(EXP_COLS*EXP_ROWS), new Uint8Array(EXP_COLS*EXP_ROWS)]; }
+function exploredAt(side, x, y){
+  if (!state || !state.explored) return false;
+  var gx = Math.floor(x/EXP_STEP), gy = Math.floor(y/EXP_STEP);
+  if (gx<0 || gx>=EXP_COLS || gy<0 || gy>=EXP_ROWS) return false;
+  return !!state.explored[side][gy*EXP_COLS+gx];
+}
+function exploredPct(side){
+  if (!state || !state.exploredCount) return 0;
+  return Math.round(state.exploredCount[side]/EXP_ENEMY_CELLS*100);
+}
+/* 視野來源：己方全部士兵 + 英雄 + 塔 */
+function visionSources(side){
+  var out = [];
+  if (!state) return out;
+  state.units.forEach(function(u){
+    if (!u.dead && u.side===side) out.push({x:u.x, y:u.y, r:VISION[u.type]||120, kind:u.type});
+  });
+  var h = state.heroes[side];
+  if (h && !h.dead) out.push({x:h.x, y:h.y, r:VISION.hero, kind:"hero"});
+  state.buildings.forEach(function(b){
+    if (b.side===side && b.type==="tower" && !b.dead)
+      out.push({x:b.x, y:b.y, r:VISION.tower, kind:"tower"});
+  });
+  return out;
+}
+function stampExplored(side, x, y, r){
+  var grid = state.explored[side];
+  var gx0 = Math.max(0, Math.floor((x-r)/EXP_STEP)), gx1 = Math.min(EXP_COLS-1, Math.floor((x+r)/EXP_STEP));
+  var gy0 = Math.max(0, Math.floor((y-r)/EXP_STEP)), gy1 = Math.min(EXP_ROWS-1, Math.floor((y+r)/EXP_STEP));
+  for (var gy=gy0; gy<=gy1; gy++) for (var gx=gx0; gx<=gx1; gx++){
+    var cx = gx*EXP_STEP+EXP_STEP/2, cy = gy*EXP_STEP+EXP_STEP/2;
+    if (Math.hypot(cx-x, cy-y) > r) continue;
+    var idx = gy*EXP_COLS+gx;
+    if (grid[idx]) continue;
+    grid[idx] = 1;
+    if (side===0 ? cx > W/2 : cx < W/2) state.exploredCount[side]++;
+  }
+}
+/* 依當前視野更新已探索殘影 + 建築記憶（看見才記；重訪發現已拆才忘） */
+function updateExplored(){
+  if (!state || !state.explored) return;
+  [0,1].forEach(function(side){
+    visionSources(side).forEach(function(v){ stampExplored(side, v.x, v.y, v.r); });
+    var mem = state.buildingMemory[side];
+    state.buildings.forEach(function(b){
+      if (b.side===side || b.dead) return;
+      if (visibleTo(side, b.x, b.y)){
+        mem[b.col+","+b.row] = { col:b.col, row:b.row, type:b.type, side:b.side, x:b.x, y:b.y };
+        if (side===0) b.seenByPlayer = true; else b.seenByAI = true;
+      }
+    });
+    Object.keys(mem).forEach(function(k){
+      var m = mem[k];
+      if (visibleTo(side, m.x, m.y) && !buildingAt(m.col, m.row)) delete mem[k];
+    });
+  });
+}
 var IS_MOBILE_FX = !!(window.matchMedia && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 760));
 var fxLevel = "high", shakeOn = true;               // 特效三段：high / low / off
 var autoFxReduced = false;                          // 手機持續低幀時自動降粒子與殘影（不影響操作與模擬步進）
@@ -1237,7 +1303,7 @@ function coreCells(attackerSide){
 }
 function buildCols(side){ return side===0 ? [1,9] : [10,18]; }  // 含頭尾；門與基地前一欄禁建
 
-/* 迷霧視野：己方半場全亮；敵方半場靠單位/英雄/塔視野驅散（盜賊最大） */
+/* 當前視野：己方半場全亮；敵方半場靠每個士兵/英雄/塔的視野半徑即時驅散 */
 function visibleTo(side, x, y){
   if (!fogActive() || !state) return true;
   if (side===0 && x <= W/2 + 6) return true;
@@ -1259,9 +1325,13 @@ function visibleTo(side, x, y){
 }
 function entityVisibleTo(side, ent){
   if (!fogActive()) return true;
-  if (ent.revealT > 0) return true;                       // 攻擊/引信後短暫顯形
-  if (Math.hypot(ent.x-CORE_X[side], ent.y-CORE_Y) < 175) return true;  // 接近核心顯形
-  return visibleTo(side, ent.x, ent.y);
+  return visibleTo(side, ent.x, ent.y);   // 敵軍只在當前視野內顯示，離開視野即消失（攻擊也不顯形）
+}
+/* 已知建築：當前看見，或探索殘影裡最後看見的位置（路徑預覽／兵種避塔依此，不全知） */
+function knownBuildingTo(side, b){
+  if (!fogActive() || b.side===side) return true;
+  if (entityVisibleTo(side, b)) return true;
+  return !!(state && state.buildingMemory[side][b.col+","+b.row]);
 }
 function terrainAt(col, row){
   if (!state || !state.terrain) return null;
@@ -1281,6 +1351,10 @@ function blockedSet(extraBlock, removedCell, viewerSide){
     }
     set[b.col + "," + b.row] = true;
   });
+  if ((viewerSide===0 || viewerSide===1) && fogActive() && state.buildingMemory){
+    var mem = state.buildingMemory[viewerSide];
+    Object.keys(mem).forEach(function(k){ set[k] = true; });
+  }
   if (Array.isArray(extraBlock)) extraBlock.forEach(function(c){ set[c.col + "," + c.row] = true; });
   else if (extraBlock) set[extraBlock.col + "," + extraBlock.row] = true;
   return set;
@@ -1406,6 +1480,7 @@ function reset(){
     sides:[freshSide(), freshSide()],
     buildings:[], units:[], shots:[], particles:[], floaters:[], rings:[], beams:[], ghosts:[], cracks:[], pillars:[], flashes:[], portals:[],
     heroes:[freshHero(0), freshHero(1)],
+    explored:freshExplored(), exploredCount:[0,0], buildingMemory:[{},{}], exploreTimer:0,
     terrain:[], aiMemory:{counts:{}, t:-99, gate:1},
     aiTimer:1.6, aiFocusGate:1, aiFocusTimer:5, aiBuildTimer:0.8, aiHeroTimer:0,
     shake:0, bannerTimer:0, toastTimer:0,
@@ -1416,6 +1491,7 @@ function reset(){
   };
   genTerrain();            // 每局隨機對稱地形（新路線）
   recomputeOrigPathLen();  // 繞路上限以本局地形路徑為基準
+  updateExplored();        // 開局視野先 stamp（己方半場），敵半場全迷霧待探索
   selCell = [null, null];
   deployQueue = [[], []]; wallQueue = [[], []]; wallPlan = [null, null];
   selectedUnit = [null, null]; inspect = null; dragState = null; queueSig = ["", ""];
@@ -1430,6 +1506,8 @@ function reset(){
   draw();
 }
 window.__twinBanners = { counterMul:counterMul, visibleTo:visibleTo,
+  vision:VISION, exploredPct:exploredPct, exploredAt:exploredAt,
+  entityVisibleTo:entityVisibleTo, updateExplored:updateExplored,
   terrain:function(){ return state ? state.terrain : []; },
   view:function(){ return arenaView; },
   paths:function(){ return [0,1].map(function(side){ return [0,1,2].map(function(g){
@@ -1547,8 +1625,8 @@ var btns = [[],[]], gateBtns = [[],[]], modeBtns = [[],[]];
         var u = UNITS[k];
         var b = document.createElement("button");
         b.className = "unit-btn";
-        b.setAttribute("aria-label", "拖到城門或點按派"+unitName(side,k)+"，花費 "+u.cost+" 魔力，相剋："+COUNTER_TEXT[k]);
-        b.title = unitName(side,k)+"（"+ROLE_NAME[k]+"）"+COUNTER_TEXT[k]+"；剋制傷害 1.6 倍、被剋 0.6 倍。按住拖到上／中／下門放開派兵，或點按快速派兵；快捷鍵 "+KEY_HINTS[side][i];
+        b.setAttribute("aria-label", "拖到城門或點按派"+unitName(side,k)+"，花費 "+u.cost+" 魔力，相剋："+COUNTER_TEXT[k]+"，"+VISION_TEXT[k]+"（迷霧視野 "+VISION[k]+"）");
+        b.title = unitName(side,k)+"（"+ROLE_NAME[k]+"）"+COUNTER_TEXT[k]+"；剋制傷害 1.6 倍、被剋 0.6 倍；迷霧視野 "+VISION[k]+"（"+VISION_TEXT[k]+"，走過留探索殘影）。按住拖到上／中／下門放開派兵，或點按快速派兵；快捷鍵 "+KEY_HINTS[side][i];
         b.innerHTML =
           '<span class="qbadge"></span><span class="key">'+KEY_HINTS[side][i]+'</span>' +
           unitSvg(side,k) +
@@ -1677,8 +1755,7 @@ function cellCostFor(side, type, col, row){
     cost = edge ? 0.72 : center ? 1.3 : 1.0;
     if (terr && terr.kind==="forest") cost = 0.55;
     state.buildings.forEach(function(b){
-      if (b.side!==side && b.type==="tower" && !b.dead &&
-          (side===1 || entityVisibleTo(0,b)) &&
+      if (b.side!==side && b.type==="tower" && !b.dead && knownBuildingTo(side,b) &&
           Math.hypot(b.x-cx,b.y-cy) <= BUILDINGS.tower.range) cost += 2.6;
     });
   } else if (type==="sniper"){   // 後排/掩體旁停步射擊，避塔火力
@@ -1686,7 +1763,7 @@ function cellCostFor(side, type, col, row){
     var adjTerr = [[1,0],[-1,0],[0,1],[0,-1]].some(function(dd){ return terrainAt(col+dd[0],row+dd[1]); });
     if (adjTerr) cost *= 0.78;
     state.buildings.forEach(function(b){
-      if (b.side!==side && b.type==="tower" && !b.dead &&
+      if (b.side!==side && b.type==="tower" && !b.dead && knownBuildingTo(side,b) &&
           Math.hypot(b.x-cx,b.y-cy) <= BUILDINGS.tower.range) cost += 1.1;
     });
   } else if (type==="pulse"){    // 跟隨騎士後方（移動邏輯另處理），路徑偏好友軍附近
@@ -1703,7 +1780,8 @@ function cellCostFor(side, type, col, row){
           Math.hypot(e.x-cx,e.y-cy) <= UNITS.sniper.range) cost += 3.2;
     });
     var nearBuilding = state.buildings.some(function(b){
-      return b.side!==side && !b.dead && Math.abs(b.col-col)+Math.abs(b.row-row) <= 1; });
+      return b.side!==side && !b.dead && knownBuildingTo(side,b) &&
+        Math.abs(b.col-col)+Math.abs(b.row-row) <= 1; });
     if (nearBuilding) cost *= 0.68;
   }
   return Math.max(0.3, cost);
@@ -2399,7 +2477,7 @@ function castSkill(side, fromHuman){
   var h = state.heroes[side];
   if (h.dead){ if (fromHuman){ showToast(heroName(side)+"復活中（"+Math.ceil(h.respawnT)+" 秒）"); sfx.deny(); } return false; }
   if (h.skillCd > 0){ if (fromHuman){ showToast(skillName(side)+"冷卻中（"+Math.ceil(h.skillCd)+" 秒）"); sfx.deny(); } return false; }
-  h.skillCd = HERO.skillCd; h.recoil = 1; h.skillAnim = 1; h.atkAnim = 1; h.revealT = 3;
+  h.skillCd = HERO.skillCd; h.recoil = 1; h.skillAnim = 1; h.atkAnim = 1;
   // 多層擴散光環（錯開延遲）＋地面裂紋＋符文光＋粒子＋輕震屏
   addRing(h.x, h.y-10, HERO.skillRadius, side, 0, 7);
   addRing(h.x, h.y-10, HERO.skillRadius*.78, side, .1, 5);
@@ -2611,7 +2689,7 @@ function updateHeroes(dt, dmgMul){
       if (fd <= HERO.range + HERO.radius && fd < bestD){ bestD = fd; target = null; targetHero = foe; }
     }
     if (target || targetHero){
-      h.revealT = Math.max(h.revealT||0, 1.2);
+      
       var tx = target ? target.x : targetHero.x, ty = (target ? target.y : targetHero.y) - 28;
       h.face = tx >= h.x ? 1 : -1;
       if (h.atkCd <= 0){
@@ -3295,14 +3373,6 @@ function update(dt){
   }
   state.portals = state.portals.filter(function(p){ p.t += dt; return p.t < p.life; });
   processQueues();
-  // 迷霧：顯形計時遞減；看過的敵建築記住位置（幽靈顯示/AI 依最後已知反應）
-  state.units.forEach(function(u){ u.revealT = Math.max(0,(u.revealT||0)-dt); });
-  state.heroes.forEach(function(h){ h.revealT = Math.max(0,(h.revealT||0)-dt); });
-  state.buildings.forEach(function(b){
-    b.revealT = Math.max(0,(b.revealT||0)-dt);
-    if (b.side===1 && visibleTo(0,b.x,b.y)) b.seenByPlayer = true;
-    if (b.side===0 && visibleTo(1,b.x,b.y)) b.seenByAI = true;
-  });
 
   if (mode==="ai"){
     state.aiTimer -= dt;
@@ -3359,7 +3429,6 @@ function update(dt){
         fireFrom(b.x + Math.cos(b.angle)*22, b.y-18 + Math.sin(b.angle)*22,
                  tEnt.x, tEnt.y-24,
                  { side:b.side, source:'tower', targetUnit:target, targetHero:targetHero, dmg:BUILDINGS.tower.dmg*towerMul, speed:540, big:true });
-        b.revealT = 2.5;
         sfx.towerShoot();
       }
     } else if (b.atkCd < 0.1) b.atkCd = 0.1;
@@ -3444,7 +3513,7 @@ function update(dt){
       if (!trig && bCoreZone &&
           Math.hypot(CORE_X[1-u.side]-u.x, CORE_Y-u.y) <= spec.range + 48) trig = true;
       if (trig){
-        u.fuseT = spec.fuse; u.atkAnim = 1; u.revealT = 3;
+        u.fuseT = spec.fuse; u.atkAnim = 1;
         floater(u.x, u.y-70, "!", "#ff5c5c");
         burst(u.x, u.y-44, "#ff5c5c", 8, 130);   // 點燃瞬間立刻爆閃，預警從引信開始就清楚可見
         addRing(u.x, u.y-4, spec.blastRadius, u.side, 0, 4);
@@ -3574,6 +3643,9 @@ function update(dt){
   });
   state.floaters = state.floaters.filter(function(f){ f.t += dt; f.y -= 26*dt; return f.t < 1.1; });
   state.shake = Math.max(0, state.shake - dt*14);
+  /* 迷霧探索：移動後依每個士兵/英雄/塔視野 stamp 已探索殘影（0.07 秒一次，路線連續不跳格） */
+  state.exploreTimer -= dt;
+  if (state.exploreTimer <= 0){ state.exploreTimer = 0.07; updateExplored(); }
 }
 
 function fireFrom(sx, sy, tx, ty, opts){
@@ -3585,7 +3657,6 @@ function fireFrom(sx, sy, tx, ty, opts){
     source:opts.source||"soldier" });
 }
 function fire(u, tx, ty, target, dmg){
-  u.revealT = 2.5;   // 攻擊後短暫顯形（迷霧）
   var dir = (tx >= u.x) ? 1 : -1;
   var sx = u.x + dir*(u.type==="sniper"?40:u.type==="pulse"?20:18),
       sy = u.y - (u.type==="armor"?54:u.type==="pulse"?42:34);
@@ -3966,11 +4037,7 @@ function draw(){
   drawCracks();
   drawCore(0,t); drawCore(1,t);
   state.buildings.forEach(function(b){
-    if (b.side===1 && fogActive() && !entityVisibleTo(0,b)){
-      if (!b.seenByPlayer) return;
-      ctx.save(); ctx.globalAlpha=.42; drawBuilding(b,t); ctx.restore();  // 最後已知位置幽靈
-      return;
-    }
+    if (b.side===1 && fogActive() && !entityVisibleTo(0,b)) return;  // 記憶殘影在迷霧之上另畫
     drawBuilding(b,t);
   });
   drawPortals(t);
@@ -4186,6 +4253,20 @@ function drawTerrain(t){
   });
 }
 var fogCanvas = null;
+/* 已探索殘影 runs（逐列合併連續格）：主畫面挖霧與小地圖共用 */
+function exploredRuns(side){
+  var runs = [], grid = state.explored[side];
+  for (var gy=0; gy<EXP_ROWS; gy++){
+    var start = -1;
+    for (var gx=0; gx<=EXP_COLS; gx++){
+      var on = gx<EXP_COLS && grid[gy*EXP_COLS+gx] &&
+               (side===0 ? gx*EXP_STEP+EXP_STEP/2 > W/2 : gx*EXP_STEP+EXP_STEP/2 < W/2);
+      if (on && start<0) start = gx;
+      if (!on && start>=0){ runs.push({x:start*EXP_STEP, y:gy*EXP_STEP, w:(gx-start)*EXP_STEP}); start = -1; }
+    }
+  }
+  return runs;
+}
 function drawFog(t){
   if (!fogActive() || state.phase==="ended") return;
   if (!fogCanvas){ fogCanvas = document.createElement("canvas"); fogCanvas.width=W; fogCanvas.height=H; }
@@ -4193,35 +4274,69 @@ function drawFog(t){
   f.setTransform(1,0,0,1,0,0);
   f.globalCompositeOperation = "source-over";
   f.clearRect(0,0,W,H);
-  var grad = f.createLinearGradient(W/2-30,0,W,0);
-  grad.addColorStop(0,"rgba(24,20,44,0)");
-  grad.addColorStop(.14,"rgba(24,20,44,.62)");
-  grad.addColorStop(1,"rgba(16,12,36,.8)");
-  f.fillStyle = grad; f.fillRect(W/2-30,0,W/2+30,H);
-  /* 視野挖洞：己方單位/英雄/塔（盜賊最大） */
+  /* 未探索：深霧幾乎遮住地形；中線邊緣漸入 */
+  var grad = f.createLinearGradient(W/2-26,0,W/2+34,0);
+  grad.addColorStop(0,"rgba(15,11,34,0)");
+  grad.addColorStop(1,"rgba(15,11,34,.92)");
+  f.fillStyle = grad; f.fillRect(W/2-26,0,60,H);
+  f.fillStyle = "rgba(15,11,34,.92)"; f.fillRect(W/2+34,0,W/2-34,H);
+  /* 已探索殘影：挖掉六成霧，留下半透明記憶（地形看得見、敵軍不顯示） */
   f.globalCompositeOperation = "destination-out";
-  function hole(x,y,r){
-    var g = f.createRadialGradient(x,y,r*.35,x,y,r);
-    g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(1,"rgba(0,0,0,0)");
-    f.fillStyle=g; f.beginPath(); f.arc(x,y,r,0,6.283); f.fill();
-  }
-  state.units.forEach(function(u){ if (!u.dead && u.side===0) hole(u.x,u.y,VISION[u.type]||120); });
-  var h = state.heroes[0];
-  if (h && !h.dead) hole(h.x,h.y,VISION.hero);
-  state.buildings.forEach(function(b){
-    if (b.side===0 && b.type==="tower" && !b.dead) hole(b.x,b.y,VISION.tower); });
+  f.fillStyle = "rgba(0,0,0,.62)";
+  exploredRuns(0).forEach(function(r){ f.fillRect(r.x, r.y, r.w, EXP_STEP); });
+  /* 當前視野：每個士兵/英雄/塔周圍全亮挖洞（盜賊最大、英雄次之、騎士最小），邊緣柔和 */
+  var sources = visionSources(0);
+  sources.forEach(function(v){
+    var g = f.createRadialGradient(v.x,v.y,v.r*.55,v.x,v.y,v.r);
+    g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(.78,"rgba(0,0,0,1)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    f.fillStyle=g; f.beginPath(); f.arc(v.x,v.y,v.r,0,6.283); f.fill();
+  });
   f.globalCompositeOperation = "source-over";
   ctx.save(); ctx.drawImage(fogCanvas,0,0,W,H); ctx.restore();
-  /* 迷霧邊緣提示 */
+
+  /* 建築記憶殘影：最後看見的位置（虛線框＋？），重訪確認拆掉才消失 */
+  ctx.save();
+  Object.keys(state.buildingMemory[0]).forEach(function(k){
+    var m = state.buildingMemory[0][k];
+    var real = buildingAt(m.col, m.row);
+    if (real && entityVisibleTo(0, real)) return;   // 當前看見就畫實體，不疊殘影
+    ctx.globalAlpha = .6;
+    ctx.strokeStyle = "#c39aff"; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+    ctx.fillStyle = "rgba(74,42,122,.34)";
+    var bw = m.type==="tower" ? 34 : 44, bh = m.type==="tower" ? 52 : 38;
+    roundRect(m.x-bw/2, m.y-bh+22, bw, bh, 5); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = .85; ctx.fillStyle = "#e6dcff";
+    ctx.font = "900 15px 'Noto Sans TC',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("?", m.x, m.y-bh/2+28);
+  });
+  ctx.restore();
+
+  /* 視野圈：靠近／深入迷霧的己方單位畫出半徑，讓驅散範圍一眼可見 */
+  ctx.save();
+  sources.forEach(function(v){
+    if (v.x + v.r < W/2+8 || v.x < W/2-110) return;
+    ctx.globalAlpha = v.kind==="scout" ? .5 : v.kind==="hero" ? .42 : .3;
+    ctx.strokeStyle = v.kind==="scout" ? "#57e389" : v.kind==="hero" ? "#ffd97a" : "#8fd0ff";
+    ctx.lineWidth = v.kind==="scout" || v.kind==="hero" ? 2.2 : 1.6;
+    ctx.setLineDash([9,7]); ctx.lineDashOffset = -t*22;
+    ctx.beginPath(); ctx.arc(v.x, v.y, v.r-2, 0, 6.283); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  /* 迷霧邊緣 + 已探索進度提示 */
   ctx.save();
   ctx.globalAlpha = .5+.25*Math.sin(t*2.2);
   ctx.strokeStyle = "#9d8cff"; ctx.lineWidth=2; ctx.setLineDash([7,7]);
   ctx.beginPath(); ctx.moveTo(W/2+4,GY); ctx.lineTo(W/2+4,GY+ROWS*CELL); ctx.stroke();
-  ctx.setLineDash([]); ctx.globalAlpha=.92;
+  ctx.setLineDash([]); ctx.globalAlpha=.95;
   ctx.font="900 12px 'Noto Sans TC',sans-serif"; ctx.textAlign="left";
   ctx.lineWidth=3.5; ctx.strokeStyle="rgba(10,8,24,.9)";
-  ctx.strokeText("🌫 迷霧：派盜賊偵查", W/2+12, GY+16);
-  ctx.fillStyle="#d9d0ff"; ctx.fillText("🌫 迷霧：派盜賊偵查", W/2+12, GY+16);
+  var label = "🌫 已探索 "+exploredPct(0)+"% · 派盜賊偵查（視野最大）";
+  ctx.strokeText(label, W/2+12, GY+16);
+  ctx.fillStyle="#d9d0ff"; ctx.fillText(label, W/2+12, GY+16);
   ctx.restore();
 }
 function drawMinimap(){
@@ -4229,15 +4344,41 @@ function drawMinimap(){
   if (!mm || mode!=="ai" || !state) return;
   var g = mm.getContext("2d"), mw = mm.width, mh = mm.height;
   g.clearRect(0,0,mw,mh);
-  g.fillStyle="#3d5a38"; g.fillRect(0,0,mw/2,mh);
-  g.fillStyle= fogActive() ? "#241c38" : "#4d3d55"; g.fillRect(mw/2,0,mw/2,mh);
   function mx(x){ return x/W*mw; } function my(y){ return y/H*mh; }
+  g.fillStyle="#3d5a38"; g.fillRect(0,0,mw/2,mh);
+  g.fillStyle= fogActive() ? "#171126" : "#4d3d55"; g.fillRect(mw/2,0,mw/2,mh);
+  if (fogActive()){
+    /* 已探索殘影（半透明地形色）同步主畫面 */
+    g.fillStyle = "#57455e";
+    exploredRuns(0).forEach(function(r){
+      g.fillRect(mx(r.x), my(r.y), Math.max(1,mx(r.w)), Math.max(1,my(EXP_STEP)));
+    });
+  }
   if (state.terrain) state.terrain.forEach(function(tc){
+    var cx = cellCX(tc.col), cy = cellCY(tc.row);
+    if (fogActive() && cx > W/2 && !exploredAt(0,cx,cy)) return;   // 未探索地形不洩漏
     g.fillStyle = tc.kind==="rock" ? "#8a948c" : "#2e7b3a";
     g.fillRect(mx(GX+tc.col*CELL), my(GY+tc.row*CELL), mw/COLS-1, mh/ROWS-1);
   });
+  if (fogActive()){
+    /* 當前視野亮區（只亮敵半場部分） */
+    g.save(); g.beginPath(); g.rect(mw/2,0,mw/2,mh); g.clip();
+    g.fillStyle = "rgba(143,208,255,.38)";
+    visionSources(0).forEach(function(v){
+      g.beginPath(); g.arc(mx(v.x), my(v.y), v.r/W*mw, 0, 6.283); g.fill();
+    });
+    g.restore();
+    /* 建築記憶：空心框；當前看見的實體在下面畫實心 */
+    g.strokeStyle = "rgba(195,154,255,.85)"; g.lineWidth = 1.2;
+    Object.keys(state.buildingMemory[0]).forEach(function(k){
+      var m = state.buildingMemory[0][k];
+      var real = buildingAt(m.col, m.row);
+      if (real && entityVisibleTo(0, real)) return;
+      g.strokeRect(mx(m.x)-2.5, my(m.y)-2.5, 5, 5);
+    });
+  }
   state.buildings.forEach(function(b){
-    if (b.side===1 && fogActive() && !entityVisibleTo(0,b) && !b.seenByPlayer) return;
+    if (b.side===1 && fogActive() && !entityVisibleTo(0,b)) return;   // 只顯示當前視野內
     g.fillStyle = b.side===0 ? "#6db7ff" : "#c39aff";
     g.fillRect(mx(b.x)-2.5, my(b.y)-2.5, 5, 5);
   });
@@ -4274,6 +4415,7 @@ function drawCracks(){
 function drawGhosts(){
   if (fxOff() || autoFxReduced) return;
   state.ghosts.forEach(function(g){
+    if (g.side===1 && fogActive() && !visibleTo(0,g.x,g.y)) return;
     var a = Math.max(0, 1 - g.t/g.life)*.3, big = g.kind==="hero";
     ctx.save(); ctx.translate(g.x,g.y); ctx.scale(g.face||1,1);
     ctx.globalAlpha = a; ctx.fillStyle = COLORS[g.side].main;
@@ -4328,6 +4470,7 @@ function drawFuseWarnings(t){
 function drawAimBeams(t){
   state.units.forEach(function(u){
     if (u.dead || !(u.chargeT>0)) return;
+    if (u.side===1 && fogActive() && !entityVisibleTo(0,u)) return;
     var dir = (u.chargeTx>=u.x)?1:-1;
     var sx = u.x+dir*(u.type==="sniper"?42:20), sy = u.y-(u.type==="pulse"?56:34);
     var col = u.type==="pulse" ? (u.side===0?"#9fdcff":"#7be495") : "#ff5c5c";
@@ -4348,6 +4491,7 @@ function drawAimBeams(t){
 function drawBeams(){
   if (fxOff()) return;   // 弧光/符文光停；技能範圍圈與爆破預警另行保留
   state.beams.forEach(function(b){
+    if (fogActive() && !visibleTo(0, b.x!==undefined?b.x:b.x0, b.y!==undefined?b.y:b.y0)) return;
     var a = Math.max(0, 1 - b.t/b.life);
     ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (shadowBlurOn()){ ctx.shadowColor = b.color; ctx.shadowBlur = 10; }
@@ -4379,6 +4523,7 @@ function drawBeams(){
 function drawFlashes(){
   if (fxOff()) return;
   state.flashes.forEach(function(f){
+    if (fogActive() && !visibleTo(0,f.x,f.y)) return;
     var a = Math.max(0, 1 - f.t/f.life), R = f.big?17:11;
     ctx.save(); ctx.translate(f.x,f.y); ctx.globalAlpha = a;
     ctx.strokeStyle = "#ffd97a"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
@@ -4600,6 +4745,7 @@ function drawSelection(t){
 }
 function drawPortals(t){
   state.portals.forEach(function(p){
+    if (p.side===1 && fogActive() && !visibleTo(0,p.x,p.y)) return;
     var k = p.t/p.life, c = COLORS[p.side];
     var open = Math.sin(Math.min(1,k)*Math.PI);
     ctx.save(); ctx.translate(p.x, p.y+2);
